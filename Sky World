@@ -1,0 +1,970 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SKY WORLD - Flight Simulator</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #081827;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+#scene {
+  position: fixed;
+  inset: 0;
+}
+
+button, select {
+  background: #18374e;
+  color: white;
+  border: 1px solid #678da5;
+  border-radius: 9px;
+  padding: 12px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+button:active {
+  background: #278ab3;
+}
+
+.panel {
+  background: rgba(8, 24, 39, 0.9);
+  border: 1px solid #65859b;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+#header {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+#logo {
+  font-size: 20px;
+  font-weight: bold;
+  letter-spacing: 3px;
+}
+
+#hud {
+  position: absolute;
+  top: 85px;
+  left: 12px;
+  line-height: 1.8;
+  width: 180px;
+  font-size: 13px;
+}
+
+#compass {
+  position: absolute;
+  top: 85px;
+  right: 12px;
+  text-align: center;
+}
+
+#dial {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #102b40;
+}
+
+#needle {
+  position: absolute;
+  inset: 15px;
+  display: grid;
+  place-items: center;
+  font-size: 45px;
+  color: #ffd447;
+}
+
+#miniMap {
+  position: absolute;
+  right: 12px;
+  bottom: 140px;
+  width: 180px;
+  height: 120px;
+  border: 2px solid white;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+#controls {
+  position: absolute;
+  bottom: 15px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+}
+
+#controls button {
+  min-width: 55px;
+  min-height: 48px;
+  margin: 3px;
+}
+
+#mapScreen {
+  position: absolute;
+  inset: 3%;
+  background: #102638;
+  border: 1px solid #7894aa;
+  border-radius: 15px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  z-index: 1000;
+}
+
+#mapMenu {
+  padding: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#worldMap {
+  flex: 1;
+  min-height: 180px;
+}
+
+#mapInfo {
+  padding: 12px;
+}
+
+#report {
+  position: absolute;
+  inset: 15% 8%;
+  z-index: 1100;
+  overflow: auto;
+}
+
+progress {
+  width: 100%;
+  accent-color: #45e0bd;
+}
+
+.hidden {
+  display: none !important;
+}
+
+@media(max-width: 600px) {
+  #hud {
+    width: 145px;
+    font-size: 11px;
+  }
+
+  #miniMap {
+    width: 120px;
+    height: 90px;
+  }
+
+  #logo {
+    font-size: 13px;
+  }
+
+  button {
+    padding: 9px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="scene"></div>
+
+<div id="header">
+  <div class="panel">
+    <div id="logo">SKY WORLD</div>
+    <small>FLIGHT SIMULATOR</small>
+  </div>
+
+  <div>
+    <button id="openMap">지도</button>
+    <button id="cameraBtn">시점</button>
+    <button id="reportBtn">분석</button>
+  </div>
+</div>
+
+<div id="hud" class="panel">
+  <b id="route">항로 미선택</b>
+  <div id="speed">속도: 0%</div>
+  <div id="altitude">고도: 0</div>
+  <div id="distance">남은 거리: 0 km</div>
+  <div id="energy">에너지: 0</div>
+  <progress id="progress" max="100" value="0"></progress>
+  <div id="message">목적지를 선택하세요.</div>
+</div>
+
+<div id="compass" class="panel">
+  <div id="dial">
+    <span style="position:absolute;top:2px;left:43px">N</span>
+    <span style="position:absolute;right:4px;top:42px">E</span>
+    <span style="position:absolute;bottom:2px;left:43px">S</span>
+    <span style="position:absolute;left:4px;top:42px">W</span>
+    <div id="needle">↑</div>
+  </div>
+  <b id="heading">000°</b>
+  <br>
+  <small>목적지 방향</small>
+</div>
+
+<div id="miniMap"></div>
+
+<div id="controls">
+  <div>
+    <button data-key="a">◀</button>
+    <button data-key="d">▶</button>
+    <br>
+    <button data-key="w">상승</button>
+    <button data-key="s">하강</button>
+  </div>
+
+  <button id="pauseBtn">일시정지</button>
+
+  <div>
+    <button data-key="q">감속</button>
+    <button data-key="e">가속</button>
+  </div>
+</div>
+
+<div id="mapScreen">
+  <div id="mapMenu">
+    <b>세계 항로 선택</b>
+
+    <select id="origin"></select>
+    <select id="destination"></select>
+
+    <select id="condition">
+      <option value="1">정상 기체</option>
+      <option value="0.8">효율 저하 기체</option>
+    </select>
+
+    <button id="satelliteBtn">위성 / 일반</button>
+    <button id="startBtn">비행 시작</button>
+    <button id="closeMap">닫기</button>
+  </div>
+
+  <div id="worldMap"></div>
+
+  <div id="mapInfo">
+    지도에서 목적지를 선택하세요.
+  </div>
+</div>
+
+<div id="report" class="panel hidden">
+  <h2>비행 데이터 분석</h2>
+  <div id="reportBody"></div>
+  <button id="closeReport">닫기</button>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script type="module">
+
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const $ = id => document.getElementById(id);
+
+const airports = [
+  ["ICN 인천", 37.46, 126.44],
+  ["PUS 김해", 35.18, 128.94],
+  ["CJU 제주", 33.51, 126.49],
+  ["NRT 도쿄", 35.77, 140.39],
+  ["SIN 싱가포르", 1.36, 103.99],
+  ["LAX 로스앤젤레스", 33.94, -118.40],
+  ["JFK 뉴욕", 40.64, -73.78],
+  ["LHR 런던", 51.47, -0.45],
+  ["CDG 파리", 49.01, 2.55],
+  ["SYD 시드니", -33.95, 151.18]
+];
+
+const rad = Math.PI / 180;
+const norm = x => (x + 540) % 360 - 180;
+
+let position = airports[0].slice(1);
+let target = airports[5].slice(1);
+let targetName = airports[5][0];
+
+let heading = 0;
+let speed = 60;
+let altitude = 3;
+let energy = 0;
+let efficiency = 1;
+let travelled = 0;
+let totalDistance = 1;
+
+let active = false;
+let paused = false;
+let arrived = false;
+let firstPerson = false;
+
+function distance(a, b) {
+  const p = a[0] * rad;
+  const q = b[0] * rad;
+  const d = (b[0] - a[0]) * rad;
+  const l = norm(b[1] - a[1]) * rad;
+
+  return 12742 * Math.asin(
+    Math.min(1, Math.sqrt(
+      Math.sin(d / 2) ** 2 +
+      Math.cos(p) * Math.cos(q) *
+      Math.sin(l / 2) ** 2
+    ))
+  );
+}
+
+function bearing(a, b) {
+  const p = a[0] * rad;
+  const q = b[0] * rad;
+  const l = norm(b[1] - a[1]) * rad;
+
+  return (
+    Math.atan2(
+      Math.sin(l) * Math.cos(q),
+      Math.cos(p) * Math.sin(q) -
+      Math.sin(p) * Math.cos(q) * Math.cos(l)
+    ) / rad + 360
+  ) % 360;
+}
+
+function move(a, h, k) {
+  const p = a[0] * rad;
+  const l = a[1] * rad;
+  const t = h * rad;
+  const d = k / 6371;
+
+  const q = Math.asin(
+    Math.sin(p) * Math.cos(d) +
+    Math.cos(p) * Math.sin(d) * Math.cos(t)
+  );
+
+  return [
+    q / rad,
+    norm(
+      (l + Math.atan2(
+        Math.sin(t) * Math.sin(d) * Math.cos(p),
+        Math.cos(d) - Math.sin(p) * Math.sin(q)
+      )) / rad
+    )
+  ];
+}
+
+// WORLD MAP
+
+const normalTiles =
+'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+
+const satelliteTiles =
+'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+
+const map = L.map("worldMap", {
+  worldCopyJump: true
+}).setView([30, 140], 2);
+
+let satellite = false;
+
+let tileLayer = L.tileLayer(normalTiles, {
+  attribution: "© OpenStreetMap contributors",
+  maxZoom: 18
+}).addTo(map);
+
+const mini = L.map("miniMap", {
+  zoomControl: false,
+  dragging: false,
+  scrollWheelZoom: false,
+  doubleClickZoom: false
+}).setView(position, 2);
+
+L.tileLayer(normalTiles, {
+  attribution: "© OpenStreetMap",
+  maxZoom: 18
+}).addTo(mini);
+
+const planeMarker = L.circleMarker(position, {
+  radius: 7,
+  color: "#ffffff",
+  fillColor: "#00d9ff",
+  fillOpacity: 1
+}).addTo(map);
+
+const miniMarker = L.circleMarker(position, {
+  radius: 6,
+  color: "#00d9ff"
+}).addTo(mini);
+
+const targetMarker = L.circleMarker(target, {
+  radius: 9,
+  color: "#ffcf40"
+}).addTo(map);
+
+const routeLine = L.polyline([], {
+  color: "#ffcf40",
+  weight: 3,
+  dashArray: "8 8"
+}).addTo(map);
+
+airports.forEach((airport, i) => {
+  $("origin").add(new Option(airport[0], i));
+  $("destination").add(new Option(airport[0], i));
+
+  L.marker(airport.slice(1))
+    .addTo(map)
+    .bindTooltip(airport[0])
+    .on("click", () => selectAirport(i));
+});
+
+$("destination").value = "5";
+
+function updateRoute() {
+  const start = active
+    ? position
+    : airports[Number($("origin").value)].slice(1);
+
+  const d = distance(start, target);
+  const h = bearing(start, target);
+  const points = [];
+
+  for (let i = 0; i <= 80; i++) {
+    const p = move(start, h, d * i / 80);
+
+    if (i > 0) {
+      p[1] = points[i-1][1] +
+        norm(p[1] - points[i-1][1]);
+    }
+
+    points.push(p);
+  }
+
+  routeLine.setLatLngs(points);
+  targetMarker.setLatLng(target);
+
+  $("mapInfo").textContent =
+    targetName + " | " +
+    Math.round(d).toLocaleString() + " km";
+}
+
+function selectAirport(i) {
+  target = airports[i].slice(1);
+  targetName = airports[i][0];
+  $("destination").value = i;
+  updateRoute();
+}
+
+map.on("click", e => {
+  target = [
+    e.latlng.lat,
+    norm(e.latlng.lng)
+  ];
+
+  targetName = "사용자 지정 목적지";
+  $("destination").selectedIndex = -1;
+  updateRoute();
+});
+
+$("origin").onchange = updateRoute;
+
+$("destination").onchange = () => {
+  selectAirport(Number($("destination").value));
+};
+
+$("satelliteBtn").onclick = () => {
+  map.removeLayer(tileLayer);
+  satellite = !satellite;
+
+  tileLayer = L.tileLayer(
+    satellite ? satelliteTiles : normalTiles,
+    {
+      attribution: satellite
+        ? "Tiles © Esri"
+        : "© OpenStreetMap contributors",
+      maxZoom: 18
+    }
+  ).addTo(map);
+};
+
+function showMap() {
+  $("mapScreen").classList.remove("hidden");
+  map.invalidateSize();
+  updateRoute();
+}
+
+$("openMap").onclick = showMap;
+$("miniMap").onclick = showMap;
+
+$("closeMap").onclick = () => {
+  $("mapScreen").classList.add("hidden");
+};
+
+// 3D WORLD
+
+const scene = new THREE.Scene();
+
+scene.background = new THREE.Color(0x87bce8);
+scene.fog = new THREE.FogExp2(0x9cc8e7, 0.0025);
+
+const camera = new THREE.PerspectiveCamera(
+  65,
+  innerWidth / innerHeight,
+  0.1,
+  1800
+);
+
+const renderer = new THREE.WebGLRenderer({
+  antialias: true
+});
+
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(
+  Math.min(devicePixelRatio, 1.5)
+);
+
+$("scene").appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(
+  0xffffff, 0x597786, 2
+));
+
+const sun = new THREE.DirectionalLight(
+  0xfff3d9, 2
+);
+
+sun.position.set(80, 100, 30);
+scene.add(sun);
+
+function material(color) {
+  return new THREE.MeshStandardMaterial({color});
+}
+
+const white = material(0xf0f5ff);
+const blue = material(0x164c88);
+const dark = material(0x263e50);
+
+function mesh(geometry, mat, x, y, z, parent = scene) {
+  const obj = new THREE.Mesh(geometry, mat);
+  obj.position.set(x, y, z);
+  parent.add(obj);
+  return obj;
+}
+
+// AIRCRAFT
+
+const aircraft = new THREE.Group();
+scene.add(aircraft);
+
+const fuselage = mesh(
+  new THREE.CapsuleGeometry(0.65, 5, 8, 20),
+  white, 0, 0, 0, aircraft
+);
+
+fuselage.rotation.x = Math.PI / 2;
+
+const windshield = mesh(
+  new THREE.SphereGeometry(0.55, 16, 12),
+  dark, 0, 0.24, -2.45, aircraft
+);
+
+windshield.scale.set(0.85, 0.45, 1);
+
+function wing(points, mat) {
+  const shape = new THREE.Shape();
+
+  points.forEach((p, i) => {
+    if (i === 0) shape.moveTo(...p);
+    else shape.lineTo(...p);
+  });
+
+  shape.closePath();
+
+  const obj = mesh(
+    new THREE.ExtrudeGeometry(shape, {
+      depth: 0.12,
+      bevelEnabled: false
+    }),
+    mat, 0, -0.15, 0, aircraft
+  );
+
+  obj.rotation.x = -Math.PI / 2;
+}
+
+wing([
+  [-0.4, 1],
+  [0.4, 1],
+  [5, -1.5],
+  [5, -2],
+  [0.4, -0.7],
+  [-0.4, -0.7],
+  [-5, -2],
+  [-5, -1.5]
+], white);
+
+wing([
+  [-2, -2.4],
+  [2, -2.4],
+  [0.4, -3.1],
+  [-0.4, -3.1]
+], blue);
+
+mesh(
+  new THREE.BoxGeometry(0.14, 1.6, 1.1),
+  blue, 0, 0.8, 2.4, aircraft
+);
+
+for (const x of [-2, 2]) {
+  const engine = mesh(
+    new THREE.CylinderGeometry(0.42, 0.42, 1.6, 20),
+    white, x, -0.55, 0.1, aircraft
+  );
+
+  engine.rotation.x = Math.PI / 2;
+
+  const inlet = mesh(
+    new THREE.CylinderGeometry(0.31, 0.31, 0.06, 20),
+    dark, x, -0.55, -0.73, aircraft
+  );
+
+  inlet.rotation.x = Math.PI / 2;
+}
+
+// PASSENGER WINDOWS
+
+for (let i = 0; i < 12; i++) {
+  for (const side of [-1, 1]) {
+    mesh(
+      new THREE.BoxGeometry(0.03, 0.15, 0.15),
+      dark,
+      side * 0.63,
+      0.15,
+      -1.9 + i * 0.32,
+      aircraft
+    );
+  }
+}
+
+// OCEAN
+
+const ocean = mesh(
+  new THREE.PlaneGeometry(2000, 2000),
+  material(0x367f9c),
+  0, -20, 0
+);
+
+ocean.rotation.x = -Math.PI / 2;
+
+// MOUNTAINS
+
+const terrain = new THREE.Group();
+scene.add(terrain);
+
+for (let i = 0; i < 55; i++) {
+  const mountain = mesh(
+    new THREE.ConeGeometry(
+      15 + Math.random() * 35,
+      10 + Math.random() * 40,
+      7
+    ),
+    material(i % 2 ? 0x477f68 : 0x709a79),
+    (Math.random() - 0.5) * 700,
+    -17,
+    (Math.random() - 0.5) * 700,
+    terrain
+  );
+
+  mountain.scale.y = 0.7;
+}
+
+// CLOUDS
+
+const clouds = new THREE.Group();
+scene.add(clouds);
+
+const cloudMaterial = material(0xf4f8ff);
+
+for (let i = 0; i < 35; i++) {
+  const x = (Math.random() - 0.5) * 650;
+  const z = (Math.random() - 0.5) * 650;
+  const y = 12 + Math.random() * 65;
+
+  for (let j = 0; j < 4; j++) {
+    const cloud = mesh(
+      new THREE.SphereGeometry(
+        4 + Math.random() * 4, 10, 8
+      ),
+      cloudMaterial,
+      x + j * 5, y, z, clouds
+    );
+
+    cloud.scale.y = 0.45;
+  }
+}
+
+// CONTROLS
+
+const keys = {};
+
+addEventListener("keydown", e => {
+  keys[e.key.toLowerCase()] = true;
+});
+
+addEventListener("keyup", e => {
+  keys[e.key.toLowerCase()] = false;
+});
+
+addEventListener("blur", () => {
+  Object.keys(keys).forEach(k => keys[k] = false);
+});
+
+document.querySelectorAll("[data-key]").forEach(btn => {
+  btn.onpointerdown = e => {
+    btn.setPointerCapture(e.pointerId);
+    keys[btn.dataset.key] = true;
+  };
+
+  btn.onpointerup =
+  btn.onpointercancel =
+  btn.onlostpointercapture = () => {
+    keys[btn.dataset.key] = false;
+  };
+});
+
+$("cameraBtn").onclick = () => {
+  firstPerson = !firstPerson;
+};
+
+$("pauseBtn").onclick = () => {
+  paused = !paused;
+
+  $("pauseBtn").textContent =
+    paused ? "재개" : "일시정지";
+};
+
+// START FLIGHT
+
+$("startBtn").onclick = () => {
+  const origin =
+    airports[Number($("origin").value)];
+
+  position = origin.slice(1);
+
+  totalDistance = Math.max(
+    1, distance(position, target)
+  );
+
+  heading = bearing(position, target);
+
+  energy = 0;
+  travelled = 0;
+  speed = 60;
+  altitude = 3;
+
+  efficiency = Number($("condition").value);
+
+  active = true;
+  paused = false;
+  arrived = false;
+
+  $("pauseBtn").textContent = "일시정지";
+
+  $("mapScreen").classList.add("hidden");
+
+  $("route").textContent =
+    origin[0].split(" ")[0] +
+    " → " + targetName.split(" ")[0];
+
+  $("message").textContent = "비행 진행 중";
+
+  updateRoute();
+};
+
+// MAINTENANCE REPORT
+
+function showReport() {
+  $("reportBody").innerHTML = `
+    <p>총 이동 거리: ${travelled.toFixed(0)} km</p>
+    <p>가상 에너지 소비량: ${energy.toFixed(1)}</p>
+    <p>기체 효율: ${Math.round(efficiency * 100)}%</p>
+    <p>정상 기체 대비 에너지 소비 증가율:
+    ${((1 / efficiency - 1) * 100).toFixed(0)}%</p>
+    <hr>
+    <h3>탐구 결과</h3>
+    <p>기체 효율이 낮아지면 동일한 이동 조건에서
+    더 많은 에너지가 소비되도록 설계한 모델입니다.</p>
+    <p>실제 항공기 성능과는 다른 교육용 가상 모델입니다.</p>
+  `;
+
+  $("report").classList.remove("hidden");
+}
+
+$("reportBtn").onclick = showReport;
+
+$("closeReport").onclick = () => {
+  $("report").classList.add("hidden");
+};
+
+// GAME LOOP
+
+let last = performance.now();
+let lastUpdate = 0;
+let bank = 0;
+
+function animate(now) {
+  requestAnimationFrame(animate);
+
+  const dt = Math.min(
+    0.05, (now - last) / 1000
+  );
+
+  last = now;
+
+  const turn =
+    (keys.d ? 1 : 0) -
+    (keys.a ? 1 : 0);
+
+  if (
+    active &&
+    !paused &&
+    !arrived &&
+    $("mapScreen").classList.contains("hidden") &&
+    $("report").classList.contains("hidden")
+  ) {
+    heading = (
+      heading + turn * 42 * dt + 360
+    ) % 360;
+
+    speed = Math.max(15, Math.min(100,
+      speed +
+      ((keys.e ? 1 : 0) -
+       (keys.q ? 1 : 0)) * 30 * dt
+    ));
+
+    altitude = Math.max(0, Math.min(10,
+      altitude +
+      ((keys.w ? 1 : 0) -
+       (keys.s ? 1 : 0)) * 2 * dt
+    ));
+
+    const step = speed * 0.35 * dt;
+
+    position = move(position, heading, step);
+
+    travelled += step;
+
+    energy += step *
+      (0.5 + speed / 100) / efficiency;
+
+    terrain.position.z += speed * dt * 0.3;
+    clouds.position.z += speed * dt * 0.5;
+
+    if (terrain.position.z > 200)
+      terrain.position.z = -200;
+
+    if (clouds.position.z > 200)
+      clouds.position.z = -200;
+
+    if (distance(position, target) <
+        Math.max(12, totalDistance * 0.004)) {
+
+      arrived = true;
+
+      $("message").textContent =
+        "목적지 도착!";
+
+      showReport();
+    }
+  }
+
+  bank += (turn * 0.45 - bank) * 0.08;
+
+  aircraft.rotation.z = -bank;
+  aircraft.position.y = altitude * 0.65;
+  aircraft.visible = !firstPerson;
+
+  camera.position.set(
+    0,
+    aircraft.position.y + (firstPerson ? 0.8 : 5),
+    firstPerson ? -2.8 : 12
+  );
+
+  camera.lookAt(
+    0,
+    aircraft.position.y + (firstPerson ? 0.6 : 0),
+    -12
+  );
+
+  renderer.render(scene, camera);
+
+  if (now - lastUpdate > 250) {
+    lastUpdate = now;
+
+    const remaining = distance(position, target);
+    const targetDirection = bearing(position, target);
+
+    $("needle").style.transform =
+      `rotate(${norm(targetDirection - heading)}deg)`;
+
+    $("heading").textContent =
+      Math.round(heading)
+        .toString().padStart(3, "0") + "°";
+
+    $("speed").textContent =
+      "게임 속도: " + Math.round(speed) + "%";
+
+    $("altitude").textContent =
+      "가상 고도: " + altitude.toFixed(1);
+
+    $("distance").textContent =
+      "남은 거리: " +
+      Math.round(remaining).toLocaleString() + " km";
+
+    $("energy").textContent =
+      "에너지: " + energy.toFixed(1);
+
+    $("progress").value = arrived
+      ? 100
+      : active
+      ? Math.max(0, 100 * (1 - remaining / totalDistance))
+      : 0;
+
+    planeMarker.setLatLng(position);
+    miniMarker.setLatLng(position);
+
+    mini.panTo(position, {animate: false});
+  }
+}
+
+addEventListener("resize", () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+updateRoute();
+requestAnimationFrame(animate);
+
+</script>
+</body>
+</html>
