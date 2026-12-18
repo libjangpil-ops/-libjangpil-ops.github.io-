@@ -3,268 +3,105 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SKY WORLD v5.2</title>
-
-<link rel="stylesheet"
-href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SKY WORLD v6.0</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 *{box-sizing:border-box}
-body{
-margin:0;
-overflow:hidden;
-background:#091827;
-color:white;
-font:14px system-ui,sans-serif;
-}
+body{margin:0;background:#101e30;color:white;font:14px system-ui;overflow:hidden}
 #scene{position:fixed;inset:0}
-canvas{display:block}
-button,select{
-background:#193b55;
-color:white;
-border:1px solid #63849c;
-border-radius:8px;
-padding:10px;
-cursor:pointer;
-font:inherit;
-touch-action:none;
-}
-button:hover{background:#286487}
+.panel{background:#102438ed;border:1px solid #6889a4;border-radius:12px;padding:13px}
+button,input,select{background:#23435e;color:white;border:1px solid #7294af;border-radius:7px;padding:10px;font:inherit}
+button{cursor:pointer;touch-action:none}
+button:hover{background:#356e98}
 button:disabled{opacity:.4}
-.panel{
-background:rgba(8,24,40,.92);
-border:1px solid #597b96;
-border-radius:12px;
-padding:14px;
-}
-#top{
-position:absolute;
-top:10px;
-left:10px;
-right:10px;
-display:flex;
-justify-content:space-between;
-align-items:center;
-gap:8px;
-}
-#logo{
-font-size:21px;
-font-weight:bold;
-letter-spacing:3px;
-}
-#hud{
-position:absolute;
-top:100px;
-left:12px;
-width:205px;
-line-height:1.9;
-}
-#compass{
-position:absolute;
-top:100px;
-right:12px;
-text-align:center;
-}
-#dial{
-position:relative;
-width:110px;
-height:110px;
-border:2px solid #b5d5e8;
-border-radius:50%;
-}
-#needle{
-position:absolute;
-inset:15px;
-display:grid;
-place-items:center;
-font-size:48px;
-color:#ffd45b;
-}
-#navigation{
-position:absolute;
-top:19%;
-left:50%;
-transform:translateX(-50%);
-text-align:center;
-pointer-events:none;
-z-index:20;
-min-width:180px;
-}
-#navArrow{
-font-size:52px;
-color:#ffdc44;
-}
-#groundWarning{
-color:#ff6666;
-font-weight:bold;
-}
-#targetLabel{
-position:fixed;
-color:#ffdf55;
-font-weight:bold;
-text-shadow:0 2px 5px black;
-pointer-events:none;
-z-index:8;
-transform:translate(-50%,-100%);
-text-align:center;
-}
-#mini{
-position:absolute;
-right:12px;
-bottom:110px;
-width:230px;
-height:150px;
-border:2px solid #7396ad;
-border-radius:12px;
-overflow:hidden;
-}
-#miniMap{height:100%}
-#controls{
-position:absolute;
-bottom:18px;
-left:12px;
-right:12px;
-display:flex;
-justify-content:space-between;
-align-items:end;
-}
-#controls button{
-min-width:55px;
-min-height:48px;
-margin:2px;
-}
-.window{
-position:absolute;
-inset:5%;
-z-index:1000;
-overflow:auto;
-background:#0c2135;
-border:1px solid #7192aa;
-border-radius:16px;
-padding:18px;
-}
-.window h2{margin-top:0}
-.bar{
-display:flex;
-flex-wrap:wrap;
-align-items:center;
-gap:10px;
-margin-bottom:15px;
-}
-.grid{
-display:grid;
-grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
-gap:12px;
-}
-.item{
-background:#142e45;
-border:1px solid #496980;
-border-radius:12px;
-padding:16px;
-}
-.item h3{margin:8px 0}
-.item p{color:#bed1e1}
-.price{color:#ffdc76;font-weight:bold}
-.green{color:#68e0ae}
-.muted{color:#a7bacb}
+#top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#logo{font-size:22px;font-weight:bold;letter-spacing:3px}
+#hud{position:absolute;top:110px;left:12px;width:210px;line-height:1.9}
+#nav{position:absolute;top:110px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none}
+#arrow{font-size:55px;color:#ffdc55}
+#weather{color:#ffd86c}
+#warning{color:#ff7777;font-weight:bold}
+#targetLabel{position:absolute;color:#ffdf55;font-weight:bold;pointer-events:none;text-shadow:0 2px 4px black;transform:translate(-50%,-100%)}
+#mini{position:absolute;right:12px;bottom:110px;width:240px;height:160px;border:2px solid #7598b2;border-radius:10px;overflow:hidden}
+#controls{position:absolute;bottom:15px;left:12px;right:12px;display:flex;justify-content:space-between}
+#controls button{min-width:55px;margin:2px}
+.window{position:absolute;inset:4%;z-index:1000;background:#10263b;border:1px solid #7092ad;border-radius:15px;padding:20px;overflow:auto}
 .hidden{display:none!important}
-#map{height:65vh;border-radius:10px}
-progress{
-width:100%;
-accent-color:#53d9be;
-}
-.preview{
-width:100%;
-height:130px;
-background:#203d54;
-border-radius:8px;
-overflow:hidden;
-}
-#credit{
-position:fixed;
-bottom:0;
-right:5px;
-font-size:10px;
-pointer-events:none;
-}
-@media(max-width:650px){
-#logo{font-size:13px}
-#top{flex-wrap:wrap}
-#hud{top:120px;width:150px;font-size:11px}
-#compass{top:120px}
-#mini{width:140px;height:95px}
-#controls button{min-width:42px;padding:8px}
-.window{inset:2%;padding:12px}
-#navigation{top:260px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.item{background:#1b354c;border:1px solid #496980;border-radius:12px;padding:15px}
+.item h3{margin:8px 0}
+.item p{color:#c3d6e5}
+.price{color:#ffda69;font-weight:bold}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+progress{width:100%;height:12px;accent-color:#58d9b3}
+#map{height:58vh;border-radius:10px}
+#searchResults{max-height:160px;overflow:auto}
+#searchResults button{margin:3px}
+.preview{height:140px;background:#28465e;border-radius:8px;overflow:hidden}
+#credit{position:absolute;bottom:0;right:5px;font-size:10px}
+@media(max-width:700px){
+#logo{font-size:15px}
+#hud{top:150px;width:150px;font-size:11px}
+#nav{top:150px;left:75%;font-size:11px}
+#mini{width:150px;height:100px}
+#controls button{min-width:40px;padding:8px}
 }
 </style>
 </head>
-
 <body>
 
 <div id="scene"></div>
 
 <div id="top">
 <div class="panel">
-<div id="logo">SKY WORLD v5.2</div>
-<small>EVOLUTION OF AVIATION</small>
+<div id="logo">SKY WORLD v6.0</div>
+<small>AVIATION & MAINTENANCE SIMULATOR</small>
 <div id="money"></div>
 </div>
-
 <div>
 <button id="questBtn">퀘스트</button>
-<button id="shopBtn">상점</button>
-<button id="mapBtn">세계 지도</button>
+<button id="shopBtn">항공기 상점</button>
+<button id="mapBtn">세계 공항</button>
+<button id="repairBtn">정비소</button>
 <button id="cameraBtn">시점</button>
 <button id="reportBtn">분석</button>
 </div>
 </div>
 
-<div id="navigation" class="panel hidden">
-<div id="navArrow">↑</div>
-<b id="navDirection">항로 대기 중</b>
+<div id="hud" class="panel">
+<b id="aircraftName"></b>
+<div id="route">항로 대기 중</div>
+<div id="speed"></div>
+<div id="altitude"></div>
+<div id="ground"></div>
+<div id="distance"></div>
+<div id="heading"></div>
+<div id="engineText"></div>
+<div id="fuelText"></div>
+<progress id="fuelBar" max="100"></progress>
+<div id="conditionText"></div>
+<progress id="conditionBar" max="100"></progress>
+<div>퀘스트 진행률</div>
+<progress id="progress" max="100"></progress>
+<div id="message"></div>
+</div>
+
+<div id="nav" class="panel hidden">
+<div id="arrow">↑</div>
+<b id="direction"></b>
 <div id="navDistance"></div>
-<div id="groundWarning"></div>
+<div id="weather">기상: 맑음</div>
+<div id="warning"></div>
 </div>
 
 <div id="targetLabel"></div>
-
-<div id="hud" class="panel">
-<b id="aircraftName"></b>
-<div id="route">항로 미선택</div>
-<div id="speed">속도: 0</div>
-<div id="altitude">고도: 0</div>
-<div id="terrainHeight">지면 고도: 0</div>
-<div id="distance">남은 거리: 0</div>
-<div id="fuelText">연료</div>
-<progress id="fuelBar" max="100" value="100"></progress>
-<div>퀘스트 진행률</div>
-<progress id="progress" max="100" value="0"></progress>
-<div id="message">퀘스트를 선택하세요.</div>
-</div>
-
-<div id="compass" class="panel">
-<div id="dial">
-<span style="position:absolute;top:3px;left:45%">N</span>
-<span style="position:absolute;right:4px;top:42%">E</span>
-<span style="position:absolute;bottom:3px;left:45%">S</span>
-<span style="position:absolute;left:4px;top:42%">W</span>
-<div id="needle">↑</div>
-</div>
-<b id="heading">000°</b>
-<div>목적지 방향</div>
-</div>
-
-<div id="mini">
-<div id="miniMap"></div>
-</div>
+<div id="mini"></div>
 
 <div id="controls">
 <div>
 <button data-key="a">◀</button>
-<button data-key="d">▶</button>
-<br>
+<button data-key="d">▶</button><br>
 <button data-key="w">상승</button>
 <button data-key="s">하강</button>
 </div>
@@ -290,7 +127,9 @@ pointer-events:none;
 <h2>항공기 상점</h2>
 <b id="shopMoney"></b>
 <button id="aircraftTab">항공기</button>
-<button id="partsTab">부품 강화</button>
+<button id="engineTab">엔진</button>
+<button id="fuelTab">연료</button>
+<button id="partsTab">부품</button>
 <button data-close="shopWindow">닫기</button>
 </div>
 <div id="shopList" class="grid"></div>
@@ -298,14 +137,29 @@ pointer-events:none;
 
 <div id="mapWindow" class="window hidden">
 <div class="bar">
-<h2>세계 지도</h2>
-<select id="origin"></select>
-<select id="destination"></select>
-<button id="freeFlight">자유 비행</button>
+<h2>전 세계 공항</h2>
 <button data-close="mapWindow">닫기</button>
 </div>
-<div id="map"></div>
+<div id="airportStatus">공항 데이터 불러오는 중...</div>
+<div class="bar">
+<input id="airportSearch" placeholder="공항명, 국가, IATA, ICAO 검색">
+<select id="airportMode">
+<option value="target">목적지 선택</option>
+<option value="origin">출발지 선택</option>
+</select>
+<button id="freeFlight">자유 비행 시작</button>
+</div>
+<div id="searchResults"></div>
 <p id="mapStatus"></p>
+<div id="map"></div>
+</div>
+
+<div id="repairWindow" class="window hidden">
+<div class="bar">
+<h2>항공기 정비소</h2>
+<button data-close="repairWindow">닫기</button>
+</div>
+<div id="repairBody"></div>
 </div>
 
 <div id="reportWindow" class="window hidden">
@@ -315,7 +169,7 @@ pointer-events:none;
 </div>
 
 <div id="credit">
-Esri World Imagery · AWS Terrain Tiles / Mapzen
+Esri · OurAirports · AWS Terrain Tiles / Mapzen
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -331,221 +185,141 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const norm=v=>((v+180)%360+360)%360-180;
 const won=v=>Math.round(v).toLocaleString("ko-KR")+"원";
 
-// ============================
-// 시대별 항공기 데이터
-// ============================
+const SPEED_SCALE=0.1;
+const TILE_SIZE=7200;
+const HEIGHT_SCALE=.04;
+
+// ========================
+// 시대별 항공기
+// ========================
 
 const aircraft=[
-{
-name:"Wright Flyer",
-year:"1903",
-type:"biplane",
-engine:"수랭식 4기통 피스톤 엔진",
-fuel:"가솔린",
-price:0,
-speed:18,
-range:650,
-engines:1,
-color:0xe4cba0,
-description:"최초의 성공적인 동력 비행기"
-},
-{
-name:"Spirit of St. Louis",
-year:"1927",
-type:"mono",
-engine:"Wright J-5 성형 피스톤 엔진",
-fuel:"항공용 가솔린",
-price:100000,
-speed:30,
-range:1200,
-engines:1,
-color:0xbfc6cc,
-description:"대서양 단독 무착륙 횡단 항공기"
-},
-{
-name:"Douglas DC-3",
-year:"1935",
-type:"prop",
-engine:"쌍발 성형 피스톤 엔진",
-fuel:"Avgas",
-price:300000,
-speed:45,
-range:2400,
-engines:2,
-color:0xc9d1d6,
-description:"상업 항공 운송의 발전을 이끈 여객기"
-},
-{
-name:"de Havilland Comet",
-year:"1949",
-type:"comet",
-engine:"de Havilland Ghost 터보제트",
-fuel:"등유 계열 제트 연료",
-price:800000,
-speed:65,
-range:4500,
-engines:4,
-color:0xf4f4f4,
-description:"초기 상업용 제트 여객기"
-},
-{
-name:"Boeing 747",
-year:"1969",
-type:"jumbo",
-engine:"고바이패스 터보팬 엔진",
-fuel:"Jet A / Jet A-1",
-price:2000000,
-speed:85,
-range:14000,
-engines:4,
-color:0xf4f8ff,
-description:"대형 장거리 여객기"
-},
-{
-name:"Concorde",
-year:"1969",
-type:"delta",
-engine:"Olympus 593 터보제트",
-fuel:"제트 항공유",
-price:5000000,
-speed:150,
-range:12500,
-engines:4,
-color:0xffffff,
-description:"초음속 여객기"
-},
-{
-name:"Airbus A350",
-year:"2013",
-type:"modern",
-engine:"Trent XWB 터보팬",
-fuel:"Jet A-1 / 승인된 SAF 혼합 연료",
-price:10000000,
-speed:110,
-range:18000,
-engines:2,
-color:0xf5f8ff,
-description:"복합소재를 적용한 고효율 여객기"
-},
-{
-name:"ZEROe Future",
-year:"미래형",
-type:"future",
-engine:"가상 수소 추진 시스템",
-fuel:"액체수소",
-price:30000000,
-speed:200,
-range:25000,
-engines:2,
-color:0xcaf8ee,
-description:"수소 기술 기반의 가상 미래 항공기"
-}
+{name:"Wright Flyer",year:1903,type:"biplane",
+engine:"피스톤",fuel:"gasoline",speed:18,range:650,
+price:0,color:0xe5cba1,engines:1},
+
+{name:"Spirit of St. Louis",year:1927,type:"mono",
+engine:"성형 피스톤",fuel:"avgas",speed:30,range:1200,
+price:100000,color:0xbfc6ce,engines:1},
+
+{name:"Douglas DC-3",year:1935,type:"prop",
+engine:"쌍발 피스톤",fuel:"avgas",speed:45,range:2400,
+price:300000,color:0xd5d9dd,engines:2},
+
+{name:"de Havilland Comet",year:1949,type:"jet",
+engine:"터보제트",fuel:"jet",speed:65,range:4500,
+price:800000,color:0xffffff,engines:4},
+
+{name:"Boeing 747",year:1969,type:"jumbo",
+engine:"터보팬",fuel:"jet",speed:85,range:14000,
+price:2000000,color:0xf2f7ff,engines:4},
+
+{name:"Concorde",year:1969,type:"delta",
+engine:"터보제트",fuel:"jet",speed:150,range:12500,
+price:5000000,color:0xffffff,engines:4},
+
+{name:"Airbus A350",year:2013,type:"modern",
+engine:"고바이패스 터보팬",fuel:"jet",speed:110,range:18000,
+price:10000000,color:0xf4f8ff,engines:2},
+
+{name:"ZEROe Future",year:"미래",type:"future",
+engine:"가상 수소 추진",fuel:"hydrogen",speed:200,range:25000,
+price:30000000,color:0xb7f3e7,engines:2}
 ];
 
-// ============================
-// 세계 공항
-// ============================
+const fuels={
+gasoline:{name:"가솔린",color:"#e5b25d",factor:1},
+avgas:{name:"항공용 가솔린",color:"#64baff",factor:1},
+jet:{name:"Jet A-1",color:"#ffce55",factor:1},
+saf:{name:"SAF 혼합 연료",color:"#50e6a1",factor:1},
+hydrogen:{name:"액체수소",color:"#67e8ff",factor:1}
+};
 
-const airports=[
-["PUS 김해",35.1795,128.9382],
-["GMP 김포",37.5583,126.7906],
-["CJU 제주",33.5113,126.493],
-["ICN 인천",37.4602,126.4407],
-["KIX 오사카",34.4347,135.244],
-["NRT 도쿄",35.772,140.393],
-["HKG 홍콩",22.308,113.918],
-["SIN 싱가포르",1.364,103.991],
-["LAX 로스앤젤레스",33.942,-118.408],
-["LHR 런던",51.47,-0.454],
-["JFK 뉴욕",40.641,-73.778],
-["CDG 파리",49.009,2.547],
-["SYD 시드니",-33.946,151.177],
-["DXB 두바이",25.253,55.365],
-["FRA 프랑크푸르트",50.037,8.562],
-["BKK 방콕",13.69,100.75],
-["TAE 대구",35.894,128.659],
-["KWJ 광주",35.126,126.808],
-["CJJ 청주",36.717,127.499],
-["FUK 후쿠오카",33.585,130.451],
-["TPE 타이베이",25.077,121.233],
-["PEK 베이징",40.08,116.584],
-["PVG 상하이",31.144,121.808],
-["MNL 마닐라",14.509,121.019],
-["HAN 하노이",21.221,105.807],
-["KUL 쿠알라룸푸르",2.745,101.71],
-["DEL 뉴델리",28.556,77.1],
-["IST 이스탄불",41.275,28.751],
-["FCO 로마",41.8,12.239],
-["SFO 샌프란시스코",37.621,-122.379],
-["SEA 시애틀",47.45,-122.309],
-["YYZ 토론토",43.677,-79.63],
-["HNL 하와이",21.318,-157.922],
-["AKL 오클랜드",-37.008,174.792],
-["GRU 상파울루",-23.435,-46.473],
-["CPT 케이프타운",-33.97,18.602]
+const engineColors=[
+0x9caab5,0x367fc3,0xe3ad43,0x38c6a5
 ];
 
-// ============================
-// 퀘스트 30개
-// ============================
+const engineNames=[
+"기본형","개량형","고성능형","고효율형"
+];
+
+const enginePrices=[
+0,100000,350000,900000
+];
+
+// ========================
+// 기본 공항 및 퀘스트
+// ========================
+
+const base=[
+["PUS","김해",35.1795,128.9382,"KR"],
+["GMP","김포",37.5583,126.7906,"KR"],
+["CJU","제주",33.5113,126.493,"KR"],
+["ICN","인천",37.4602,126.4407,"KR"],
+["KIX","오사카",34.4347,135.244,"JP"],
+["NRT","도쿄",35.772,140.393,"JP"],
+["HKG","홍콩",22.308,113.918,"HK"],
+["SIN","싱가포르",1.364,103.991,"SG"],
+["LAX","로스앤젤레스",33.942,-118.408,"US"],
+["LHR","런던",51.47,-.454,"GB"],
+["JFK","뉴욕",40.641,-73.778,"US"],
+["CDG","파리",49.009,2.547,"FR"],
+["SYD","시드니",-33.946,151.177,"AU"],
+["DXB","두바이",25.253,55.365,"AE"],
+["FRA","프랑크푸르트",50.037,8.562,"DE"],
+["BKK","방콕",13.69,100.75,"TH"],
+["TAE","대구",35.894,128.659,"KR"],
+["KWJ","광주",35.126,126.808,"KR"],
+["CJJ","청주",36.717,127.499,"KR"],
+["FUK","후쿠오카",33.585,130.451,"JP"],
+["TPE","타이베이",25.077,121.233,"TW"],
+["PEK","베이징",40.08,116.584,"CN"],
+["PVG","상하이",31.144,121.808,"CN"],
+["MNL","마닐라",14.509,121.019,"PH"],
+["HAN","하노이",21.221,105.807,"VN"],
+["KUL","쿠알라룸푸르",2.745,101.71,"MY"],
+["DEL","뉴델리",28.556,77.1,"IN"],
+["IST","이스탄불",41.275,28.751,"TR"],
+["FCO","로마",41.8,12.239,"IT"],
+["HNL","하와이",21.318,-157.922,"US"],
+["AKL","오클랜드",-37.008,174.792,"NZ"]
+].map(a=>({
+code:a[0],name:a[1],lat:a[2],lon:a[3],
+country:a[4],type:"large_airport"
+}));
+
+let airports=[...base];
 
 const quests=[
-{from:0,to:1,reward:50000},
-{from:1,to:2,reward:80000},
-{from:0,to:17,reward:60000},
-{from:2,to:16,reward:80000},
-{from:16,to:18,reward:70000},
-{from:0,to:19,reward:120000},
-{from:0,to:4,reward:150000},
-{from:3,to:5,reward:250000},
-{from:3,to:22,reward:280000},
-{from:3,to:21,reward:300000},
-{from:3,to:20,reward:350000},
-{from:3,to:6,reward:400000},
-{from:6,to:23,reward:450000},
-{from:6,to:24,reward:500000},
-{from:24,to:15,reward:550000},
-{from:15,to:25,reward:650000},
-{from:25,to:7,reward:700000},
-{from:7,to:26,reward:900000},
-{from:26,to:13,reward:1000000},
-{from:13,to:27,reward:1500000},
-{from:27,to:28,reward:1600000},
-{from:28,to:11,reward:1800000},
-{from:11,to:14,reward:1900000},
-{from:14,to:9,reward:2000000},
-{from:3,to:12,reward:3000000},
-{from:12,to:33,reward:3500000},
-{from:3,to:32,reward:4000000},
-{from:32,to:8,reward:4500000},
-{from:8,to:10,reward:5000000},
-{from:10,to:9,reward:7000000}
+[0,1,50000],[1,2,80000],
+[0,17,60000],[2,16,80000],
+[16,18,70000],[0,19,120000],
+[0,4,150000],[3,5,250000],
+[3,22,280000],[3,21,300000],
+[3,20,350000],[3,6,400000],
+[6,23,450000],[6,24,500000],
+[24,15,550000],[15,25,650000],
+[25,7,700000],[7,26,900000],
+[26,13,1000000],[13,27,1500000],
+[27,28,1600000],[28,11,1800000],
+[11,14,1900000],[14,9,2000000],
+[3,12,3000000],[12,30,3500000],
+[3,29,4000000],[29,8,4500000],
+[8,10,5000000],[10,9,7000000]
 ];
 
-const parts=[
-{key:"engine",name:"엔진",price:60000,
-desc:"최대 이동 속도 증가"},
-{key:"tank",name:"연료 탱크",price:50000,
-desc:"최대 연료 용량 증가"},
-{key:"body",name:"경량 기체 소재",price:90000,
-desc:"연료 소비 감소"},
-{key:"nav",name:"항법 장치",price:70000,
-desc:"목적지 방향 자동 보조"},
-{key:"control",name:"조종 계통",price:45000,
-desc:"방향 전환 반응 향상"}
-];
+const coords=a=>[a.lat,a.lon];
+const airportName=a=>a.code+" "+a.name;
 
-// ============================
-// 게임 저장
-// ============================
+// ========================
+// 저장 시스템
+// ========================
 
 const defaults={
-money:50000,
-owned:[0],
-selected:0,
-unlocked:0,
-completed:0,
-upgrades:{}
+money:50000,owned:[0],selected:0,
+unlocked:0,completed:0,
+upgrades:{},condition:{},fuelChoice:{},
+engineOwned:{}
 };
 
 let save;
@@ -553,7 +327,8 @@ let save;
 try{
 save={
 ...defaults,
-...JSON.parse(localStorage.getItem("skyworld-v5")||"{}")
+...JSON.parse(localStorage.getItem("skyworld-v6")
+||localStorage.getItem("skyworld-v5")||"{}")
 };
 }catch{
 save={...defaults};
@@ -561,10 +336,7 @@ save={...defaults};
 
 function store(){
 try{
-localStorage.setItem(
-"skyworld-v5",
-JSON.stringify(save)
-);
+localStorage.setItem("skyworld-v6",JSON.stringify(save));
 }catch{}
 updateMoney();
 }
@@ -574,40 +346,73 @@ $("money").textContent="보유금 "+won(save.money);
 $("shopMoney").textContent=won(save.money);
 }
 
-function level(key){
-return save.upgrades[save.selected]?.[key]||0;
+function upgrades(index=save.selected){
+if(!save.upgrades[index]){
+save.upgrades[index]={};
+}
+return save.upgrades[index];
+}
+
+function level(key,index=save.selected){
+return upgrades(index)[key]||0;
+}
+
+function engineLevel(index=save.selected){
+return clamp(level("engine",index),0,3);
+}
+
+function condition(){
+return save.condition[save.selected]??100;
+}
+
+function selectedFuel(index=save.selected){
+const f=save.fuelChoice[index]||aircraft[index].fuel;
+return fuels[f]||fuels[aircraft[index].fuel];
 }
 
 function stats(){
 const a=aircraft[save.selected];
+const engine=engineLevel();
+
 return{
-speed:a.speed*(1+level("engine")*.22),
+speed:a.speed*(1+engine*.18)*(.6+condition()*.004),
 range:a.range*(1+level("tank")*.30),
-efficiency:1+level("body")*.18,
-turn:42+level("control")*7
+efficiency:1+level("body")*.15+(engine===3?.15:0),
+turn:32+level("control")*5
 };
 }
 
-let pos=airports[0].slice(1);
-let target=airports[1].slice(1);
-let targetName=airports[1][0];
+// ========================
+// 비행 상태
+// ========================
+
+let origin=base[0];
+let destination=base[1];
+let pos=coords(origin);
+let target=coords(destination);
 
 let heading=0;
 let altitude=2200;
 let throttle=.75;
 let fuel=100;
-let total=1;
-let traveled=0;
-let consumed=0;
 let active=false;
 let paused=false;
 let first=false;
 let arrived=false;
 let questId=-1;
-let terrainElevation=0;
+let total=1;
+let traveled=0;
+let consumed=0;
+let groundHeight=0;
 let terrainReady=false;
-let resultText="비행 대기 중";
-let lastReward=0;
+let resultText="비행 대기";
+let reward=0;
+let flightTime=0;
+let turbulenceCount=0;
+let weatherTime=0;
+let weatherType="clear";
+let weatherRemaining=0;
+let wear=0;
 
 function show(id){
 document.querySelectorAll(".window")
@@ -619,52 +424,42 @@ function close(id){
 $(id).classList.add("hidden");
 }
 
-document.querySelectorAll("[data-close]")
-.forEach(b=>b.onclick=()=>close(b.dataset.close));
+document.querySelectorAll("[data-close]").forEach(b=>{
+b.onclick=()=>close(b.dataset.close);
+});
 
-// ============================
-// 거리와 방향 계산
-// ============================
+// ========================
+// 구면 거리 계산
+// ========================
 
 function dist(a,b){
-const p=a[0]*rad;
-const q=b[0]*rad;
+const p=a[0]*rad,q=b[0]*rad;
 const d=(b[0]-a[0])*rad;
 const l=norm(b[1]-a[1])*rad;
 
-return 12742*Math.asin(
-Math.min(1,Math.sqrt(
-Math.sin(d/2)**2+
-Math.cos(p)*Math.cos(q)*
-Math.sin(l/2)**2
-))
-);
+return 12742*Math.asin(Math.min(1,
+Math.sqrt(Math.sin(d/2)**2+
+Math.cos(p)*Math.cos(q)*Math.sin(l/2)**2)));
 }
 
 function bearing(a,b){
-const p=a[0]*rad;
-const q=b[0]*rad;
+const p=a[0]*rad,q=b[0]*rad;
 const l=norm(b[1]-a[1])*rad;
 
-return(
-Math.atan2(
+return(Math.atan2(
 Math.sin(l)*Math.cos(q),
 Math.cos(p)*Math.sin(q)-
 Math.sin(p)*Math.cos(q)*Math.cos(l)
-)/rad+360
-)%360;
+)/rad+360)%360;
 }
 
 function move(a,h,k){
-const p=a[0]*rad;
-const l=a[1]*rad;
-const t=h*rad;
-const d=k/6371;
+const p=a[0]*rad,l=a[1]*rad;
+const t=h*rad,d=k/6371;
 
 const q=Math.asin(
 Math.sin(p)*Math.cos(d)+
-Math.cos(p)*Math.sin(d)*Math.cos(t)
-);
+Math.cos(p)*Math.sin(d)*Math.cos(t));
 
 return[
 q/rad,
@@ -675,25 +470,24 @@ Math.cos(d)-Math.sin(p)*Math.sin(q)
 ];
 }
 
-// ============================
+// ========================
 // 세계 지도
-// ============================
+// ========================
 
 const sat=
 "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
 
-const map=L.map("map").setView([35,128],4);
+const map=L.map("map").setView([35,128],5);
 
 L.tileLayer(sat,{
 attribution:"Tiles © Esri",
 maxZoom:18
 }).addTo(map);
 
-const mini=L.map("miniMap",{
+const mini=L.map("mini",{
 zoomControl:false,
 dragging:false,
-scrollWheelZoom:false,
-doubleClickZoom:false
+scrollWheelZoom:false
 }).setView(pos,5);
 
 L.tileLayer(sat,{
@@ -702,181 +496,308 @@ maxZoom:18
 }).addTo(mini);
 
 const marker=L.circleMarker(pos,{
-radius:7,
-color:"#00e5ff",
-fillOpacity:1
+radius:7,color:"#00e5ff",fillOpacity:1
 }).addTo(map);
 
 const miniMarker=L.circleMarker(pos,{
-radius:6,
-color:"#00e5ff",
-fillOpacity:1
+radius:6,color:"#00e5ff",fillOpacity:1
 }).addTo(mini);
 
 const goal=L.circleMarker(target,{
-radius:10,
-color:"#ffcc44",
-fillColor:"#ffcc44",
-fillOpacity:.7
+radius:10,color:"#ffcc44",fillOpacity:.8
 }).addTo(map);
 
-goal.bindTooltip("목표 지점",{
-permanent:true,
-direction:"top"
+goal.bindTooltip("목적지",{
+permanent:true,direction:"top"
 });
 
 const miniGoal=L.circleMarker(target,{
-radius:8,
-color:"#ffcc44",
-fillOpacity:.8
+radius:8,color:"#ffcc44",fillOpacity:1
 }).addTo(mini);
 
 const routeLine=L.polyline([],{
-color:"#ffd24b",
-weight:3,
-dashArray:"6 6"
+color:"#ffd24b",dashArray:"6 6"
 }).addTo(map);
 
 const miniRoute=L.polyline([],{
-color:"#ffd24b",
-weight:2,
-dashArray:"5 5"
+color:"#ffd24b",dashArray:"5 5"
 }).addTo(mini);
 
-for(const id of ["origin","destination"]){
-airports.forEach((a,i)=>{
-$(id).add(new Option(a[0],i));
-});
-}
-
-$("destination").value=1;
-
-airports.forEach((a,i)=>{
-L.marker(a.slice(1))
-.addTo(map)
-.bindTooltip(a[0])
-.on("click",()=>{
-if(active)return;
-$("destination").value=i;
-target=a.slice(1);
-targetName=a[0];
-drawRoute();
-});
-});
-
-map.on("click",e=>{
-if(active)return;
-target=[
-clamp(e.latlng.lat,-80,80),
-norm(e.latlng.lng)
-];
-targetName="사용자 지정 목적지";
-$("destination").selectedIndex=-1;
-drawRoute();
-});
-
-$("destination").onchange=()=>{
-if(active)return;
-const a=airports[+$("destination").value];
-target=a.slice(1);
-targetName=a[0];
-drawRoute();
-};
-
-$("origin").onchange=drawRoute;
+const airportLayer=L.layerGroup().addTo(map);
 
 function drawRoute(){
-const start=active
-?pos
-:airports[+$("origin").value].slice(1);
 
-const d=dist(start,target);
-const h=bearing(start,target);
-const pts=[];
+const start=active?pos:coords(origin);
+const end=active?target:coords(destination);
+const d=dist(start,end);
+const h=bearing(start,end);
+const points=[];
 
 for(let i=0;i<=60;i++){
 const p=move(start,h,d*i/60);
 
 if(i){
-p[1]=pts[i-1][1]+norm(p[1]-pts[i-1][1]);
+p[1]=points[i-1][1]+norm(p[1]-points[i-1][1]);
 }
 
-pts.push(p);
+points.push(p);
 }
 
-routeLine.setLatLngs(pts);
-miniRoute.setLatLngs(pts);
-goal.setLatLng(target);
-miniGoal.setLatLng(target);
+routeLine.setLatLngs(points);
+miniRoute.setLatLngs(points);
+goal.setLatLng(end);
+miniGoal.setLatLng(end);
 
 $("mapStatus").textContent=
-targetName+" · "+Math.round(d)+" km";
+airportName(origin)+" → "+airportName(destination)
++" | "+Math.round(d).toLocaleString()+" km";
 }
+
+// ========================
+// 전 세계 공항 CSV
+// ========================
+
+function parseCSV(text){
+
+const rows=[];
+let row=[],field="",quoted=false;
+
+for(let i=0;i<text.length;i++){
+
+const c=text[i];
+
+if(c==='"'){
+if(quoted&&text[i+1]==='"'){
+field+='"';
+i++;
+}else{
+quoted=!quoted;
+}
+}else if(c===","&&!quoted){
+row.push(field);
+field="";
+}else if(c==="\n"&&!quoted){
+row.push(field.replace(/\r$/,""));
+rows.push(row);
+row=[];
+field="";
+}else{
+field+=c;
+}
+}
+
+if(field||row.length){
+row.push(field);
+rows.push(row);
+}
+
+return rows;
+}
+
+async function loadAirports(){
+
+try{
+
+const response=await fetch(
+"https://raw.githubusercontent.com/davidmegginson/ourairports-data/main/airports.csv"
+);
+
+if(!response.ok)throw Error("airport data");
+
+const rows=parseCSV(await response.text());
+const header=rows.shift();
+const col=name=>header.indexOf(name);
+
+const loaded=[];
+
+for(const r of rows){
+
+const type=r[col("type")];
+
+if(!["large_airport","medium_airport",
+"small_airport","heliport","seaplane_base",
+"balloonport"].includes(type))continue;
+
+const lat=Number(r[col("latitude_deg")]);
+const lon=Number(r[col("longitude_deg")]);
+
+if(!Number.isFinite(lat)||
+!Number.isFinite(lon))continue;
+
+loaded.push({
+code:r[col("iata_code")]||
+r[col("ident")],
+icao:r[col("ident")],
+name:r[col("name")],
+lat,lon,
+country:r[col("iso_country")],
+city:r[col("municipality")],
+type
+});
+}
+
+const baseCodes=new Set(base.map(a=>a.code));
+
+airports=[
+...base,
+...loaded.filter(a=>!baseCodes.has(a.code))
+];
+
+$("airportStatus").textContent=
+"전 세계 공항 및 비행장 "+
+airports.length.toLocaleString()+"개 로딩 완료";
+
+renderAirportMarkers();
+
+}catch{
+
+$("airportStatus").textContent=
+"공항 데이터 연결 실패 · 기본 공항 사용 중";
+
+}
+}
+
+function selectAirport(a){
+
+if(active){
+alert("비행 종료 후 항로를 변경하세요.");
+return;
+}
+
+if($("airportMode").value==="origin"){
+origin=a;
+}else{
+destination=a;
+target=coords(a);
+}
+
+drawRoute();
+map.panTo(coords(a));
+}
+
+function renderAirportMarkers(){
+
+airportLayer.clearLayers();
+
+const zoom=map.getZoom();
+const bounds=map.getBounds();
+let count=0;
+
+for(const a of airports){
+
+if(zoom<5&&a.type!=="large_airport")continue;
+
+if(zoom<8&&
+!["large_airport","medium_airport"].includes(a.type))
+continue;
+
+if(!bounds.contains(coords(a)))continue;
+if(count>=1000)break;
+
+const m=L.circleMarker(coords(a),{
+radius:zoom>=8?5:3,
+color:a.type==="large_airport"
+?"#56dcff":"#eeeeee",
+fillOpacity:.85
+});
+
+const tip=document.createElement("span");
+tip.textContent=airportName(a);
+
+m.bindTooltip(tip);
+
+m.on("click",()=>selectAirport(a));
+
+m.addTo(airportLayer);
+count++;
+}
+}
+
+map.on("moveend zoomend",renderAirportMarkers);
+
+$("airportSearch").oninput=()=>{
+
+const q=$("airportSearch").value.trim().toLowerCase();
+const result=$("searchResults");
+
+result.innerHTML="";
+
+if(!q)return;
+
+const found=airports.filter(a=>
+[a.code,a.icao,a.name,a.country,a.city]
+.join(" ").toLowerCase().includes(q)
+).slice(0,40);
+
+found.forEach(a=>{
+
+const b=document.createElement("button");
+
+b.textContent=
+airportName(a)+" · "+a.country;
+
+b.onclick=()=>selectAirport(a);
+result.appendChild(b);
+});
+};
 
 $("mapBtn").onclick=()=>{
 show("mapWindow");
 map.invalidateSize();
 drawRoute();
+renderAirportMarkers();
 };
 
-// ============================
-// Three.js 그래픽
-// ============================
+// ========================
+// 3D 그래픽
+// ========================
 
 const scene=new T.Scene();
-scene.background=new T.Color(0x86bde9);
-scene.fog=new T.Fog(0xa6cde8,3600,24000);
+
+scene.background=new T.Color(0x87bce8);
+scene.fog=new T.Fog(0xa6cde8,10000,50000);
 
 const camera=new T.PerspectiveCamera(
-65,innerWidth/innerHeight,.1,30000
-);
+65,innerWidth/innerHeight,.1,70000);
 
 const renderer=new T.WebGLRenderer({
 antialias:true
 });
 
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(
-Math.min(devicePixelRatio,1.5)
-);
-
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.outputColorSpace=T.SRGBColorSpace;
 
 $("scene").appendChild(renderer.domElement);
 
 scene.add(new T.HemisphereLight(
-0xffffff,0x71899a,2.5
-));
+0xffffff,0x71899a,2.5));
 
 const sun=new T.DirectionalLight(
-0xfff4dd,2.5
-);
+0xfff4dd,2.5);
 
 sun.position.set(80,100,30);
 scene.add(sun);
 
-function material(color){
+function mat(color){
 return new T.MeshStandardMaterial({
-color,roughness:.65
+color,roughness:.55
 });
 }
 
-function mesh(parent,geometry,mat,x=0,y=0,z=0){
-const m=new T.Mesh(geometry,mat);
+function mesh(parent,geo,material,x=0,y=0,z=0){
+const m=new T.Mesh(geo,material);
 m.position.set(x,y,z);
 parent.add(m);
 return m;
 }
 
-function box(parent,x,y,z,w,h,d,mat){
-return mesh(
-parent,
-new T.BoxGeometry(w,h,d),
-mat,x,y,z
-);
+function box(parent,x,y,z,w,h,d,m){
+return mesh(parent,new T.BoxGeometry(w,h,d),m,x,y,z);
 }
 
-function wing(parent,points,mat,y=0){
+function wing(parent,points,m,y=0){
+
 const shape=new T.Shape();
 
 points.forEach((p,i)=>{
@@ -886,101 +807,110 @@ else shape.moveTo(...p);
 
 shape.closePath();
 
-const w=mesh(parent,
-new T.ExtrudeGeometry(shape,{
-depth:.10,
-bevelEnabled:false
-}),mat,0,y,0
-);
+const w=mesh(parent,new T.ExtrudeGeometry(
+shape,{depth:.1,bevelEnabled:false}
+),m,0,y,0);
 
 w.rotation.x=-Math.PI/2;
 return w;
 }
 
-// ============================
-// 시대별 3D 항공기
-// ============================
+// ========================
+// 엔진 외형 및 기체 모델
+// ========================
 
 function createAircraft(index){
 
 const a=aircraft[index];
 const group=new T.Group();
-const propellers=[];
+const rotors=[];
+const eng=engineLevel(index);
+const engineScale=1+eng*.18;
 
-const main=material(a.color);
-const dark=material(0x243849);
-const metal=material(0x9caab5);
-const blue=material(0x215b8a);
-const wood=material(0x82572e);
+const main=mat(a.color);
+const dark=mat(0x263747);
+const metal=mat(engineColors[eng]);
+const blue=mat(0x245d88);
+const wood=mat(0x8c6339);
+const fuelMat=mat(selectedFuel(index).color);
 
 function prop(x,y,z){
+
 const p=new T.Group();
 p.position.set(x,y,z);
 group.add(p);
 
-box(p,0,0,0,.13,2.2,.09,dark);
+box(p,0,0,0,.14,2.3*engineScale,.09,dark);
 
-mesh(p,
-new T.SphereGeometry(.15,12,8),
-metal
-);
+mesh(p,new T.SphereGeometry(.18,12,8),metal);
 
-propellers.push(p);
+rotors.push(p);
 }
 
 function piston(x,y,z){
+
+const r=.42*engineScale;
+
 const m=mesh(group,
-new T.CylinderGeometry(.42,.42,.8,20),
-metal,x,y,z
-);
+new T.CylinderGeometry(r,r,.8,20),
+metal,x,y,z);
 
 m.rotation.x=Math.PI/2;
 
 for(let i=0;i<7;i++){
+
 const angle=i*Math.PI*2/7;
 
 const c=box(group,
-x+Math.cos(angle)*.34,
-y+Math.sin(angle)*.34,
-z-.28,
-.22,.28,.3,dark
-);
+x+Math.cos(angle)*r,
+y+Math.sin(angle)*r,
+z-.28,.22,.28,.3,dark);
 
 c.rotation.z=angle-Math.PI/2;
 }
 }
 
 function jet(x,y,z,r=.45){
-const nacelle=mesh(group,
-new T.CylinderGeometry(r,r*.85,1.7,28),
-metal,x,y,z
-);
 
-nacelle.rotation.x=Math.PI/2;
+r*=engineScale;
+
+const length=1.7+eng*.2;
+
+const m=mesh(group,
+new T.CylinderGeometry(r,r*.85,length,28),
+metal,x,y,z);
+
+m.rotation.x=Math.PI/2;
 
 const inlet=mesh(group,
-new T.CylinderGeometry(
-r*.8,r*.8,.06,24
-),dark,x,y,z-.87
-);
+new T.CylinderGeometry(r*.83,r*.83,.07,24),
+dark,x,y,z-length/2);
 
 inlet.rotation.x=Math.PI/2;
 
 const fan=new T.Group();
-fan.position.set(x,y,z-.92);
+
+fan.position.set(x,y,z-length/2-.05);
 group.add(fan);
 
-for(let i=0;i<10;i++){
-const angle=i*Math.PI*2/10;
+for(let i=0;i<12;i++){
+
+const angle=i*Math.PI*2/12;
 
 const blade=box(fan,
 Math.sin(angle)*r*.35,
 Math.cos(angle)*r*.35,
-0,.07,r*.65,.05,metal
-);
+0,.07,r*.65,.05,metal);
 
 blade.rotation.z=-angle;
 }
+
+rotors.push(fan);
+
+const rim=mesh(group,
+new T.TorusGeometry(r*.9,.05,8,32),
+metal,x,y,z-length/2-.05);
+
 }
 
 if(a.type==="biplane"){
@@ -995,91 +925,87 @@ box(group,x,.75,z,.07,1.5,.07,wood);
 }
 
 box(group,0,-.2,0,.7,.18,4,wood);
-
-box(group,0,.25,-2.5,2.6,.1,.7,main);
+box(group,0,.3,-2.5,2.6,.1,.7,main);
 box(group,0,.9,-2.5,2.6,.1,.7,main);
-
 box(group,0,.65,2.3,.12,1.2,.8,main);
 
-box(group,.6,.35,.2,.6,.45,.8,metal);
-
+piston(.7,.4,.4);
 prop(-1.5,.7,1.2);
 prop(1.5,.7,1.2);
 
 box(group,-.8,-.4,0,.1,.1,4,wood);
 box(group,.8,-.4,0,.1,.1,4,wood);
 
+box(group,0,.2,.6,.65,.4,.9,fuelMat);
+
 }else if(a.type==="future"){
 
 wing(group,[
-[-.6,4],[.6,4],
-[7,-2],[5,-3],
+[-.6,4],[.6,4],[7,-2],[5,-3],
 [0,-1.8],[-5,-3],[-7,-2]
 ],main);
 
 const body=mesh(group,
-new T.SphereGeometry(1,24,16),
-main,0,.1,0
-);
+new T.SphereGeometry(1,24,16),main);
 
 body.scale.set(1.6,.45,3.8);
 
 const cockpit=mesh(group,
 new T.SphereGeometry(.65,20,12),
-dark,0,.4,-2
-);
+dark,0,.4,-2);
 
 cockpit.scale.set(1,.35,1.4);
 
 jet(-2,.35,1.3,.55);
 jet(2,.35,1.3,.55);
 
-for(const x of [-5,5]){
-box(group,x,.5,2,.12,1,1,blue);
+for(const x of [-1,1]){
+
+const tank=mesh(group,
+new T.CapsuleGeometry(.3,1.8,8,16),
+fuelMat,x,.25,1);
+
+tank.rotation.x=Math.PI/2;
 }
 
 }else{
 
 const jumbo=a.type==="jumbo";
 const delta=a.type==="delta";
-const modern=a.type==="modern";
 const mono=a.type==="mono";
-
-const length=jumbo?8:delta?8:6;
+const length=jumbo||delta?8:6;
 const radius=jumbo?.8:delta?.42:.58;
 
 const body=mesh(group,
 new T.CapsuleGeometry(
-radius,length-2*radius,12,24
-),main
-);
+radius,length-2*radius,12,24),main);
 
 body.rotation.x=Math.PI/2;
 
 const cockpit=mesh(group,
 new T.SphereGeometry(radius*.85,20,12),
-dark,0,radius*.45,-length*.37
-);
+dark,0,radius*.45,-length*.37);
 
 cockpit.scale.set(1,.4,1);
 
 if(delta){
+
 wing(group,[
 [0,2.6],[5,-2.8],
 [0,-2.1],[-5,-2.8]
 ],main,-.1);
 
 }else if(mono||a.type==="prop"){
+
 wing(group,[
-[-5,.6],[5,.6],
-[5,-.5],[-5,-.5]
+[-5,.6],[5,.6],[5,-.5],[-5,-.5]
 ],main,-.1);
 
 }else{
+
 wing(group,[
-[-.5,1],[.5,1],
-[5.5,-1.6],[5.5,-2.1],
-[.5,-.6],[-.5,-.6],
+[-.5,1],[.5,1],[5.5,-1.6],
+[5.5,-2.1],[.5,-.6],[-.5,-.6],
 [-5.5,-2.1],[-5.5,-1.6]
 ],main,-.15);
 }
@@ -1090,81 +1016,98 @@ wing(group,[
 ],main,.05);
 
 box(group,0,.85,length*.36,
-.13,1.7,1.1,blue);
+.13,1.7,1.1,fuelMat);
 
 if(jumbo){
+
 const hump=mesh(group,
 new T.SphereGeometry(.7,20,12),
-main,0,.55,-2.3
-);
+main,0,.55,-2.3);
 
 hump.scale.set(1,.65,2.2);
 }
 
 if(mono){
+
 piston(0,0,-length*.5);
 prop(0,0,-length*.5-.55);
 
 }else if(a.type==="prop"){
+
 for(const x of [-2,2]){
 piston(x,-.2,-.4);
 prop(x,-.2,-1);
 }
 
 }else if(a.engines===4){
+
 for(const x of [-3.6,-1.7,1.7,3.6]){
-jet(x,-.4,delta?1:.2,
-jumbo?.5:.35);
+jet(x,-.4,delta?1:.2,jumbo?.5:.35);
 }
 
 }else{
-jet(-2.2,-.5,0,modern?.62:.45);
-jet(2.2,-.5,0,modern?.62:.45);
+
+jet(-2.2,-.5,0,.62);
+jet(2.2,-.5,0,.62);
 }
 
 if(!mono){
+
 for(let i=0;i<18;i++){
 for(const side of [-1,1]){
-box(group,
-side*radius,
-.18,
+
+box(group,side*radius,.18,
 -length*.35+i*length*.04,
-.035,.12,.13,dark
-);
-}
+.035,.12,.13,dark);
 }
 }
 }
 
-group.userData.propellers=propellers;
+for(const x of [-radius,radius]){
+
+box(group,x,-.1,0,
+.04,.15,length*.6,fuelMat);
+}
+
+if(level("tank",index)>0){
+
+for(const x of [-1.1,1.1]){
+
+const tank=mesh(group,
+new T.CapsuleGeometry(
+.15+level("tank",index)*.025,
+1.2,8,12),fuelMat,x,-.35,.8);
+
+tank.rotation.x=Math.PI/2;
+}
+}
+}
+
+group.userData.rotors=rotors;
 return group;
 }
 
 let plane=createAircraft(save.selected);
 scene.add(plane);
 
-function disposeObject(obj){
-const geometries=new Set();
-const materials=new Set();
+function dispose(obj){
+
+const geos=new Set();
+const mats=new Set();
 
 obj.traverse(o=>{
-if(o.geometry)geometries.add(o.geometry);
-
-if(o.material){
-const arr=Array.isArray(o.material)
-?o.material:[o.material];
-
-arr.forEach(m=>materials.add(m));
-}
+if(o.geometry)geos.add(o.geometry);
+if(o.material)mats.add(o.material);
 });
 
-geometries.forEach(g=>g.dispose());
-materials.forEach(m=>m.dispose());
+geos.forEach(g=>g.dispose());
+mats.forEach(m=>m.dispose());
 }
 
 function changeAircraft(){
+
 scene.remove(plane);
-disposeObject(plane);
+dispose(plane);
 
 plane=createAircraft(save.selected);
 scene.add(plane);
@@ -1173,28 +1116,23 @@ $("aircraftName").textContent=
 aircraft[save.selected].name;
 }
 
-// ============================
-// 20배 확대된 실제 위성 지형
-// ============================
+// ========================
+// 확대된 위성 지형
+// ========================
 
 const terrain=new T.Group();
 scene.add(terrain);
 
 const tiles=new Map();
-
 const Z=9;
 const N=2**Z;
+const SEG=48;
 
-// 기존 180에서 3600으로 확대
-const SIZE=3600;
-
-const SEG=64;
-const HEIGHT_SCALE=.012;
-
-const textureLoader=new T.TextureLoader();
-textureLoader.setCrossOrigin("anonymous");
+const loader=new T.TextureLoader();
+loader.setCrossOrigin("anonymous");
 
 function merc(p){
+
 const lat=clamp(p[0],-85,85)*rad;
 
 return[
@@ -1203,80 +1141,60 @@ return[
 ];
 }
 
-async function loadElevation(tile,x,y){
+async function elevation(tile,x,y){
 
 try{
-const url=
-"https://s3.amazonaws.com/elevation-tiles-prod/terrarium/"+
-Z+"/"+x+"/"+y+".png";
 
-const response=await fetch(url);
+const response=await fetch(
+"https://s3.amazonaws.com/elevation-tiles-prod/terrarium/"
++Z+"/"+x+"/"+y+".png"
+);
 
 if(!response.ok)throw Error("DEM");
 
-const bitmap=await createImageBitmap(
-await response.blob()
-);
+const img=await createImageBitmap(await response.blob());
 
 const c=document.createElement("canvas");
-c.width=bitmap.width;
-c.height=bitmap.height;
+c.width=img.width;
+c.height=img.height;
 
 const ctx=c.getContext("2d",{
 willReadFrequently:true
 });
 
-ctx.drawImage(bitmap,0,0);
+ctx.drawImage(img,0,0);
 
-const pixels=ctx.getImageData(
-0,0,c.width,c.height
-).data;
+const data=ctx.getImageData(
+0,0,c.width,c.height).data;
 
-bitmap.close();
+img.close();
 
 if(!tile.parent)return;
 
-const positions=
-tile.geometry.attributes.position;
-
-const heights=new Float32Array(
-positions.count
-);
+const attr=tile.geometry.attributes.position;
+const heights=new Float32Array(attr.count);
 
 for(let j=0;j<=SEG;j++){
 for(let i=0;i<=SEG;i++){
 
-const px=Math.round(
-i/SEG*(c.width-1)
-);
-
-const py=Math.round(
-j/SEG*(c.height-1)
-);
-
+const px=Math.round(i/SEG*(c.width-1));
+const py=Math.round(j/SEG*(c.height-1));
 const k=(py*c.width+px)*4;
 
-const elevation=
-pixels[k]*256+
-pixels[k+1]+
-pixels[k+2]/256-32768;
+const h=Math.max(0,
+data[k]*256+data[k+1]+data[k+2]/256-32768
+);
 
-const h=Math.max(0,elevation);
 const index=j*(SEG+1)+i;
 
 heights[index]=h;
-
-positions.setZ(
-index,h*HEIGHT_SCALE
-);
+attr.setZ(index,h*HEIGHT_SCALE);
 }
 }
 
-positions.needsUpdate=true;
-
+attr.needsUpdate=true;
 tile.geometry.computeVertexNormals();
 tile.geometry.computeBoundingSphere();
-
 tile.userData.heights=heights;
 
 }catch{
@@ -1284,18 +1202,17 @@ tile.userData.failed=true;
 }
 }
 
-function getGroundHeight(point){
+function getGround(point){
 
 const [x,y]=merc(point);
-const cx=Math.floor(x);
-const cy=Math.floor(y);
+const cx=Math.floor(x),cy=Math.floor(y);
 const wx=((cx%N)+N)%N;
 
 const tile=tiles.get(wx+"/"+cy);
 
 if(!tile?.userData.heights)return null;
 
-const heights=tile.userData.heights;
+const h=tile.userData.heights;
 
 const u=clamp((x-cx)*SEG,0,SEG);
 const v=clamp((y-cy)*SEG,0,SEG);
@@ -1303,32 +1220,24 @@ const v=clamp((y-cy)*SEG,0,SEG);
 const i=Math.min(SEG-1,Math.floor(u));
 const j=Math.min(SEG-1,Math.floor(v));
 
-const f=u-i;
-const g=v-j;
+const f=u-i,g=v-j;
 
-const a=heights[j*(SEG+1)+i];
-const b=heights[j*(SEG+1)+i+1];
-const c=heights[(j+1)*(SEG+1)+i];
-const d=heights[(j+1)*(SEG+1)+i+1];
-
-return a*(1-f)*(1-g)+
-b*f*(1-g)+
-c*(1-f)*g+
-d*f*g;
+return h[j*(SEG+1)+i]*(1-f)*(1-g)
++h[j*(SEG+1)+i+1]*f*(1-g)
++h[(j+1)*(SEG+1)+i]*(1-f)*g
++h[(j+1)*(SEG+1)+i+1]*f*g;
 }
 
 function refreshTerrain(){
 
 const [x,y]=merc(pos);
-const cx=Math.floor(x);
-const cy=Math.floor(y);
+const cx=Math.floor(x),cy=Math.floor(y);
 const keep=new Set();
 
 for(let j=-2;j<=2;j++){
 for(let i=-2;i<=2;i++){
 
-const tx=cx+i;
-const ty=cy+j;
+const tx=cx+i,ty=cy+j;
 
 if(ty<0||ty>=N)continue;
 
@@ -1341,16 +1250,13 @@ let tile=tiles.get(key);
 
 if(!tile){
 
-const mat=new T.MeshStandardMaterial({
-color:0x527c8d,
-roughness:1
+const m=new T.MeshStandardMaterial({
+color:0x527c8d,roughness:1
 });
 
 tile=new T.Mesh(
 new T.PlaneGeometry(
-SIZE,SIZE,SEG,SEG
-),mat
-);
+TILE_SIZE,TILE_SIZE,SEG,SEG),m);
 
 tile.rotation.x=-Math.PI/2;
 
@@ -1359,12 +1265,13 @@ tiles.set(key,tile);
 
 const current=tile;
 
-textureLoader.load(
+loader.load(
 sat.replace("{z}",Z)
 .replace("{x}",wx)
 .replace("{y}",ty),
 
 tex=>{
+
 if(tiles.get(key)!==current){
 tex.dispose();
 return;
@@ -1372,32 +1279,30 @@ return;
 
 tex.colorSpace=T.SRGBColorSpace;
 tex.anisotropy=Math.min(
-4,renderer.capabilities.getMaxAnisotropy()
-);
+4,renderer.capabilities.getMaxAnisotropy());
 
-mat.map=tex;
-mat.color.set(0xffffff);
-mat.needsUpdate=true;
+m.map=tex;
+m.color.set(0xffffff);
+m.needsUpdate=true;
 },
-
-undefined,
-
-()=>{}
+undefined,()=>{}
 );
 
-loadElevation(tile,wx,ty);
+elevation(tile,wx,ty);
 }
 
 tile.position.set(
-(tx+.5-x)*SIZE,
--15,
-(ty+.5-y)*SIZE
+(tx+.5-x)*TILE_SIZE,
+0,
+(ty+.5-y)*TILE_SIZE
 );
 }
 }
 
 for(const [key,tile] of tiles){
+
 if(!keep.has(key)){
+
 terrain.remove(tile);
 tile.geometry.dispose();
 tile.material.map?.dispose();
@@ -1406,57 +1311,35 @@ tiles.delete(key);
 }
 }
 
-const ground=getGroundHeight(pos);
+const ground=getGround(pos);
 
 terrainReady=ground!==null;
-terrainElevation=ground??0;
-
-$("terrainHeight").textContent=
-terrainReady
-?"지면 고도: "+Math.round(terrainElevation)+" m"
-:"지면 고도: 데이터 대기";
+groundHeight=ground??0;
 }
 
-// ============================
-// 목적지 노란색 기둥
-// ============================
+// ========================
+// 목적지 표시
+// ========================
 
 const beacon=new T.Group();
 scene.add(beacon);
 
-const ring=new T.Mesh(
-new T.RingGeometry(45,55,64),
+const ring=mesh(beacon,
+new T.RingGeometry(90,110,64),
 new T.MeshBasicMaterial({
-color:0xffdd44,
-side:T.DoubleSide
-})
-);
+color:0xffdd44,side:T.DoubleSide
+}));
 
 ring.rotation.x=-Math.PI/2;
-beacon.add(ring);
 
-const pillar=new T.Mesh(
-new T.CylinderGeometry(8,8,180,24),
+const pillar=mesh(beacon,
+new T.CylinderGeometry(15,15,500,24),
 new T.MeshBasicMaterial({
 color:0xffdd44,
 transparent:true,
-opacity:.65,
+opacity:.6,
 depthWrite:false
-})
-);
-
-pillar.position.y=90;
-beacon.add(pillar);
-
-const beaconTop=new T.Mesh(
-new T.SphereGeometry(12,20,16),
-new T.MeshBasicMaterial({
-color:0xffff66
-})
-);
-
-beaconTop.position.y=180;
-beacon.add(beaconTop);
+}),0,250,0);
 
 beacon.visible=false;
 
@@ -1464,21 +1347,16 @@ function updateBeacon(now){
 
 const [x,y]=merc(pos);
 const [tx,ty]=merc(target);
-
 const dx=((tx-x+N/2+N)%N)-N/2;
 
-const targetGround=getGroundHeight(target)??0;
-
 beacon.position.set(
-dx*SIZE,
-targetGround*HEIGHT_SCALE-14,
-(ty-y)*SIZE
+dx*TILE_SIZE,
+(getGround(target)??0)*HEIGHT_SCALE+1,
+(ty-y)*TILE_SIZE
 );
 
 beacon.visible=
-active&&!arrived&&
-Math.abs(dx)<2.5&&
-Math.abs(ty-y)<2.5;
+active&&Math.abs(dx)<2.5&&Math.abs(ty-y)<2.5;
 
 const pulse=1+Math.sin(now*.004)*.15;
 ring.scale.set(pulse,pulse,1);
@@ -1486,46 +1364,189 @@ ring.scale.set(pulse,pulse,1);
 camera.updateMatrixWorld();
 
 const v=beacon.position.clone();
-v.y+=200;
+v.y+=510;
 
 const front=v.clone()
 .applyMatrix4(camera.matrixWorldInverse).z<0;
 
 v.project(camera);
 
-const label=$("targetLabel");
+const visible=beacon.visible&&front&&
+Math.abs(v.x)<.98&&Math.abs(v.y)<.98;
 
-const visible=
-beacon.visible&&front&&
-Math.abs(v.x)<.95&&
-Math.abs(v.y)<.95;
+$("targetLabel").style.display=visible?"block":"none";
 
-label.style.display=visible?"block":"none";
-
-label.style.left=
+$("targetLabel").style.left=
 (v.x+1)*innerWidth/2+"px";
 
-label.style.top=
+$("targetLabel").style.top=
 (1-v.y)*innerHeight/2+"px";
 
-label.textContent=
-"◆ "+targetName+" · "+
+$("targetLabel").textContent=
+"◆ "+airportName(destination)+" · "+
 Math.round(dist(pos,target))+" km";
 }
 
-// ============================
-// 항공기 상점
-// ============================
+// ========================
+// 기상 효과
+// ========================
 
-let previewRenderer=null;
+const weatherNames={
+clear:"맑음",
+turbulence:"난기류",
+storm:"뇌우",
+fog:"안개"
+};
 
-function makePreview(container,index){
+const clouds=new T.Group();
+scene.add(clouds);
+
+const cloudMat=new T.MeshStandardMaterial({
+color:0xffffff,
+transparent:true,
+opacity:.72,
+depthWrite:false
+});
+
+for(let i=0;i<45;i++){
+
+const cloud=new T.Group();
+
+for(let j=0;j<5;j++){
+
+const m=mesh(cloud,
+new T.SphereGeometry(1,10,8),
+cloudMat,j*35,Math.random()*15,0);
+
+m.scale.set(
+40+Math.random()*30,
+20+Math.random()*15,
+40+Math.random()*30);
+}
+
+cloud.position.set(
+(Math.random()-.5)*14000,
+120+Math.random()*200,
+(Math.random()-.5)*14000
+);
+
+clouds.add(cloud);
+}
+
+const rainCount=450;
+const rainGeo=new T.BufferGeometry();
+const rainPositions=new Float32Array(rainCount*6);
+
+for(let i=0;i<rainCount;i++){
+
+const x=(Math.random()-.5)*150;
+const y=Math.random()*100;
+const z=(Math.random()-.5)*150;
+const k=i*6;
+
+rainPositions.set(
+[x,y,z,x+.4,y-3,z],k
+);
+}
+
+rainGeo.setAttribute(
+"position",new T.BufferAttribute(rainPositions,3));
+
+const rain=new T.LineSegments(
+rainGeo,
+new T.LineBasicMaterial({
+color:0xaedaff,transparent:true,opacity:.5
+}));
+
+scene.add(rain);
+rain.visible=false;
+
+function setWeather(type){
+
+weatherType=type;
+
+if(type==="turbulence"||type==="storm"){
+turbulenceCount++;
+}
+
+if(type==="clear"){
+
+scene.background.set(0x87bce8);
+scene.fog.color.set(0xa6cde8);
+scene.fog.near=10000;
+scene.fog.far=50000;
+cloudMat.color.set(0xffffff);
+
+}else if(type==="fog"){
+
+scene.background.set(0xb7c4cc);
+scene.fog.color.set(0xb7c4cc);
+scene.fog.near=30;
+scene.fog.far=1800;
+cloudMat.color.set(0xc5cbd0);
+
+}else if(type==="storm"){
+
+scene.background.set(0x48576a);
+scene.fog.color.set(0x596a7d);
+scene.fog.near=1000;
+scene.fog.far=10000;
+cloudMat.color.set(0x647384);
+
+}else{
+
+scene.background.set(0x91a9bf);
+scene.fog.color.set(0xa2b4c5);
+scene.fog.near=5000;
+scene.fog.far=22000;
+cloudMat.color.set(0xd0d8df);
+}
+
+rain.visible=type==="storm";
+$("weather").textContent="기상: "+weatherNames[type];
+}
+
+function updateWeather(dt){
+
+weatherTime+=dt;
+
+if(weatherRemaining>0){
+
+weatherRemaining-=dt;
+
+if(weatherRemaining<=0){
+setWeather("clear");
+weatherTime=0;
+}
+
+}else if(weatherTime>25){
+
+weatherTime=0;
+
+if(Math.random()<.7){
+
+const types=["turbulence","storm","fog"];
+setWeather(types[Math.floor(Math.random()*3)]);
+
+weatherRemaining=12+Math.random()*18;
+}
+}
+}
+
+// ========================
+// 항공기 미리보기
+// ========================
+
+let previewRenderer;
+
+function preview(container,index){
 
 try{
+
 if(!previewRenderer){
+
 previewRenderer=new T.WebGLRenderer({
-antialias:true,
-alpha:true,
+antialias:true,alpha:true,
 preserveDrawingBuffer:true
 });
 }
@@ -1537,13 +1558,9 @@ c.position.set(10,7,12);
 c.lookAt(0,0,0);
 
 s.add(new T.HemisphereLight(
-0xffffff,0x7799aa,3
-));
+0xffffff,0x7799aa,3));
 
-const light=new T.DirectionalLight(
-0xffffff,2
-);
-
+const light=new T.DirectionalLight(0xffffff,2);
 light.position.set(5,10,5);
 s.add(light);
 
@@ -1554,23 +1571,35 @@ previewRenderer.setSize(300,150);
 previewRenderer.render(s,c);
 
 const canvas=document.createElement("canvas");
-
 canvas.width=300;
 canvas.height=150;
 canvas.style.width="100%";
 canvas.style.height="100%";
 
 canvas.getContext("2d").drawImage(
-previewRenderer.domElement,0,0
-);
+previewRenderer.domElement,0,0);
 
 container.appendChild(canvas);
-disposeObject(model);
+dispose(model);
 
 }catch{
 container.textContent=aircraft[index].name;
 }
 }
+
+function purchaseAllowed(){
+
+if(active){
+alert("비행 종료 후 변경할 수 있습니다.");
+return false;
+}
+
+return true;
+}
+
+// ========================
+// 항공기 상점
+// ========================
 
 function renderAircraftShop(){
 
@@ -1589,33 +1618,25 @@ item.innerHTML=`
 <div class="preview"></div>
 <small>${a.year}</small>
 <h3>${a.name}</h3>
-<p>${a.description}</p>
 <p>엔진: ${a.engine}</p>
-<p>연료: ${a.fuel}</p>
-<p>게임 항속거리: ${a.range.toLocaleString()} km</p>
-<p>속도 등급: ${a.speed}</p>
+<p>연료: ${fuels[a.fuel].name}</p>
+<p>게임 항속거리: ${a.range} km</p>
 <p class="price">${owned?"보유 중":won(a.price)}</p>
 <button ${selected?"disabled":""}>
-${selected?"사용 중":owned?"기체 선택":"구매"}
-</button>
-`;
+${selected?"사용 중":owned?"선택":"구매"}
+</button>`;
 
 list.appendChild(item);
-
-makePreview(
-item.querySelector(".preview"),i
-);
+preview(item.querySelector(".preview"),i);
 
 item.querySelector("button").onclick=()=>{
 
-if(active){
-alert("비행이 끝난 후 기체를 변경하세요.");
-return;
-}
+if(!purchaseAllowed())return;
 
 if(!owned){
+
 if(save.money<a.price){
-alert("보유금이 부족합니다.");
+alert("보유금 부족");
 return;
 }
 
@@ -1624,7 +1645,6 @@ save.owned.push(i);
 }
 
 save.selected=i;
-
 store();
 changeAircraft();
 renderAircraftShop();
@@ -1632,11 +1652,143 @@ renderAircraftShop();
 });
 }
 
-// ============================
-// 부품 업그레이드
-// ============================
+// ========================
+// 엔진 상점
+// ========================
 
-function renderPartsShop(){
+function renderEngines(){
+
+const list=$("shopList");
+list.innerHTML="";
+
+const index=save.selected;
+
+const owned=save.engineOwned[index]||
+Array.from({length:engineLevel()+1},(_,i)=>i);
+
+engineNames.forEach((name,i)=>{
+
+const selected=engineLevel()===i;
+
+const item=document.createElement("div");
+item.className="item";
+
+const color="#"+engineColors[i]
+.toString(16).padStart(6,"0");
+
+item.innerHTML=`
+<div style="height:75px;display:grid;place-items:center">
+<div style="width:${65+i*15}px;height:${65+i*15}px;
+border:9px solid ${color};border-radius:50%;
+background:repeating-conic-gradient(
+#28394a 0deg 12deg,#aab8c4 12deg 24deg)">
+</div></div>
+<h3>${name} ${aircraft[index].engine}</h3>
+<p>속도 성능: +${i*18}%</p>
+<p>엔진 외형 크기: +${i*18}%</p>
+<p>외형 색상 및 팬 변화 적용</p>
+<p class="price">${owned.includes(i)
+?"보유 중":won(enginePrices[i])}</p>
+<button ${selected?"disabled":""}>
+${selected?"장착 중":owned.includes(i)?"장착":"구매"}
+</button>`;
+
+item.querySelector("button").onclick=()=>{
+
+if(!purchaseAllowed())return;
+
+if(!owned.includes(i)){
+
+if(save.money<enginePrices[i]){
+alert("보유금 부족");
+return;
+}
+
+save.money-=enginePrices[i];
+owned.push(i);
+}
+
+save.engineOwned[index]=owned;
+upgrades().engine=i;
+
+store();
+changeAircraft();
+renderEngines();
+};
+
+list.appendChild(item);
+});
+}
+
+// ========================
+// 연료 선택
+// ========================
+
+function renderFuels(){
+
+const list=$("shopList");
+list.innerHTML="";
+
+const a=aircraft[save.selected];
+
+const allowed=a.fuel==="jet"
+?(a.type==="modern"?["jet","saf"]:["jet"])
+:[a.fuel];
+
+for(const key of allowed){
+
+const f=fuels[key];
+
+const item=document.createElement("div");
+item.className="item";
+
+const selected=
+(save.fuelChoice[save.selected]||a.fuel)===key;
+
+item.innerHTML=`
+<div style="height:70px;background:${f.color};
+border-radius:10px"></div>
+<h3>${f.name}</h3>
+<p>호환 항공기: ${a.name}</p>
+<p>기체 연료 표시 색상 변경</p>
+<p>${key==="saf"
+?"지속가능항공연료 혼합 방식"
+:"해당 기체의 기본 연료"}</p>
+<button ${selected?"disabled":""}>
+${selected?"사용 중":"연료 변경"}
+</button>`;
+
+item.querySelector("button").onclick=()=>{
+
+if(!purchaseAllowed())return;
+
+save.fuelChoice[save.selected]=key;
+
+store();
+changeAircraft();
+renderFuels();
+};
+
+list.appendChild(item);
+}
+}
+
+// ========================
+// 부품 강화
+// ========================
+
+const parts=[
+{key:"tank",name:"연료 탱크",price:50000,
+desc:"항속거리 증가 및 외부 표시 변화"},
+{key:"body",name:"경량 소재",price:90000,
+desc:"게임 연료 소비 감소"},
+{key:"control",name:"조종 계통",price:45000,
+desc:"게임 조종 반응 향상"},
+{key:"nav",name:"항법 장치",price:70000,
+desc:"방향 안내 보조"}
+];
+
+function renderParts(){
 
 const list=$("shopList");
 list.innerHTML="";
@@ -1644,46 +1796,33 @@ list.innerHTML="";
 parts.forEach(p=>{
 
 const lv=level(p.key);
-const price=Math.round(
-p.price*Math.pow(1.65,lv)
-);
+const price=Math.round(p.price*1.65**lv);
 
 const item=document.createElement("div");
 item.className="item";
 
 item.innerHTML=`
 <h3>${p.name}</h3>
-<p>${aircraft[save.selected].name}</p>
-<p>강화 단계: Lv.${lv} / 8</p>
 <p>${p.desc}</p>
+<p>Lv.${lv} / 8</p>
 <p class="price">${won(price)}</p>
-<button ${lv>=8?"disabled":""}>
-${lv>=8?"최대 강화":"업그레이드"}
-</button>
-`;
+<button ${lv>=8?"disabled":""}>강화</button>`;
 
 item.querySelector("button").onclick=()=>{
 
-if(active){
-alert("비행이 끝난 후 강화하세요.");
-return;
-}
+if(!purchaseAllowed())return;
 
 if(save.money<price){
-alert("보유금이 부족합니다.");
+alert("보유금 부족");
 return;
 }
 
 save.money-=price;
-
-if(!save.upgrades[save.selected]){
-save.upgrades[save.selected]={};
-}
-
-save.upgrades[save.selected][p.key]=lv+1;
+upgrades()[p.key]=lv+1;
 
 store();
-renderPartsShop();
+changeAircraft();
+renderParts();
 };
 
 list.appendChild(item);
@@ -1697,11 +1836,57 @@ renderAircraftShop();
 };
 
 $("aircraftTab").onclick=renderAircraftShop;
-$("partsTab").onclick=renderPartsShop;
+$("engineTab").onclick=renderEngines;
+$("fuelTab").onclick=renderFuels;
+$("partsTab").onclick=renderParts;
 
-// ============================
-// 퀘스트 시스템
-// ============================
+// ========================
+// 정비 시스템
+// ========================
+
+function renderRepair(){
+
+const hp=condition();
+const cost=Math.ceil((100-hp)*1000);
+
+$("repairBody").innerHTML=`
+<div class="item">
+<h3>${aircraft[save.selected].name}</h3>
+<p>기체 상태: ${hp.toFixed(1)}%</p>
+<progress max="100" value="${hp}"></progress>
+<p>정비 비용: ${won(cost)}</p>
+<p>난기류 및 장시간 운항에 따른
+게임 내 기체 마모를 복구합니다.</p>
+<button id="repairNow" ${hp>=100?"disabled":""}>
+전체 정비
+</button>
+</div>`;
+
+$("repairNow").onclick=()=>{
+
+if(!purchaseAllowed())return;
+
+if(save.money<cost){
+alert("정비 비용 부족");
+return;
+}
+
+save.money-=cost;
+save.condition[save.selected]=100;
+
+store();
+renderRepair();
+};
+}
+
+$("repairBtn").onclick=()=>{
+show("repairWindow");
+renderRepair();
+};
+
+// ========================
+// 퀘스트
+// ========================
 
 function renderQuests(){
 
@@ -1711,57 +1896,36 @@ list.innerHTML="";
 quests.forEach((q,i)=>{
 
 const locked=i>save.unlocked;
-const completed=i<save.unlocked;
-
-const d=dist(
-airports[q.from].slice(1),
-airports[q.to].slice(1)
-);
-
-const enough=
-stats().range*stats().efficiency>=d*1.1;
+const d=dist(coords(base[q[0]]),coords(base[q[1]]));
+const enough=stats().range*stats().efficiency>=d*1.1;
 
 const item=document.createElement("div");
 item.className="item";
 
-let rank="국내선";
-
-if(i>=5)rank="아시아";
-if(i>=17)rank="국제 장거리";
-if(i>=24)rank="세계 일주";
-
 item.innerHTML=`
-<small>MISSION ${i+1} · ${rank}</small>
-<h3>
-${airports[q.from][0]} →
-${airports[q.to][0]}
-</h3>
+<small>MISSION ${i+1}</small>
+<h3>${airportName(base[q[0]])} →
+${airportName(base[q[1]])}</h3>
 <p>거리: ${Math.round(d)} km</p>
-<p class="price">보상: ${won(q.reward)}</p>
-<p class="${enough?"green":"muted"}">
-${enough?"운항 가능":"연료 용량 또는 기체 업그레이드 필요"}
-</p>
+<p class="price">보상: ${won(q[2])}</p>
+<p>${enough?"운항 가능":"항속거리 부족"}</p>
 <button ${locked?"disabled":""}>
-${locked?"잠김":completed?"다시 운항":"퀘스트 시작"}
-</button>
-`;
+${locked?"잠김":i<save.unlocked?"다시 운항":"시작"}
+</button>`;
 
 item.querySelector("button").onclick=()=>{
-
-if(!enough){
-alert("현재 항공기의 항속거리가 부족합니다.");
-return;
-}
 
 if(active){
 alert("현재 비행을 먼저 종료하세요.");
 return;
 }
 
-beginFlight(q.from,
-airports[q.to].slice(1),
-airports[q.to][0],i
-);
+if(!enough){
+alert("기체 또는 연료 탱크를 강화하세요.");
+return;
+}
+
+beginFlight(base[q[0]],base[q[1]],i);
 };
 
 list.appendChild(item);
@@ -1773,19 +1937,23 @@ show("questWindow");
 renderQuests();
 };
 
-// ============================
+// ========================
 // 비행 시작
-// ============================
+// ========================
 
-function beginFlight(from,destination,name,id){
+function beginFlight(from,to,id){
 
-pos=airports[from].slice(1);
-target=destination.slice();
-targetName=name;
+if(condition()<10){
+alert("정비소에서 기체를 정비하세요.");
+return;
+}
+
+origin=from;
+destination=to;
+pos=coords(from);
+target=coords(to);
+
 questId=id;
-
-$("origin").value=from;
-
 total=Math.max(.1,dist(pos,target));
 
 heading=bearing(pos,target);
@@ -1794,31 +1962,38 @@ yaw=heading;
 altitude=2200;
 throttle=.75;
 fuel=100;
+
 traveled=0;
 consumed=0;
-lastReward=0;
+flightTime=0;
+wear=0;
+reward=0;
+turbulenceCount=0;
+weatherTime=0;
+weatherRemaining=0;
+
+setWeather("clear");
 
 active=true;
-arrived=false;
 paused=false;
+arrived=false;
 resultText="비행 중";
 
 $("pauseBtn").textContent="일시정지";
 
 $("route").textContent=
-airports[from][0]+" → "+name;
+airportName(from)+" → "+airportName(to);
 
-$("message").textContent=
-"노란색 화살표 방향으로 이동하세요.";
+$("message").textContent="목적지로 이동하세요.";
 
 document.querySelectorAll(".window")
 .forEach(w=>w.classList.add("hidden"));
 
+$("navigation")?.classList.remove("hidden");
+$("nav").classList.remove("hidden");
+
 refreshTerrain();
 drawRoute();
-
-$("navigation").classList.remove("hidden");
-
 mini.setView(pos,5);
 }
 
@@ -1829,28 +2004,33 @@ alert("현재 비행을 먼저 종료하세요.");
 return;
 }
 
-beginFlight(
-+$("origin").value,
-target,targetName,-1
-);
+if(dist(coords(origin),coords(destination))<.1){
+alert("서로 다른 공항을 선택하세요.");
+return;
+}
+
+beginFlight(origin,destination,-1);
 };
 
-// ============================
-// 키보드 조종
-// ============================
+// ========================
+// 조종
+// ========================
 
 const keys={};
 
 addEventListener("keydown",e=>{
+
+if(["INPUT","SELECT","TEXTAREA"].includes(
+e.target.tagName))return;
+
 const k=e.key.toLowerCase();
 
 if(["w","a","s","d","q","e",
-"arrowup","arrowdown",
-"arrowleft","arrowright"].includes(k)){
+"arrowup","arrowdown","arrowleft","arrowright"]
+.includes(k)){
 e.preventDefault();
-}
-
 keys[k]=true;
+}
 });
 
 addEventListener("keyup",e=>{
@@ -1861,8 +2041,7 @@ addEventListener("blur",()=>{
 Object.keys(keys).forEach(k=>keys[k]=false);
 });
 
-document.querySelectorAll("[data-key]")
-.forEach(b=>{
+document.querySelectorAll("[data-key]").forEach(b=>{
 
 b.onpointerdown=e=>{
 b.setPointerCapture(e.pointerId);
@@ -1876,20 +2055,19 @@ keys[b.dataset.key]=false;
 };
 });
 
-$("cameraBtn").onclick=()=>{
-first=!first;
-};
+$("cameraBtn").onclick=()=>first=!first;
 
 $("pauseBtn").onclick=()=>{
+
 paused=!paused;
 
 $("pauseBtn").textContent=
 paused?"재개":"일시정지";
 };
 
-// ============================
-// 퀘스트 성공 및 실패
-// ============================
+// ========================
+// 성공 및 실패
+// ========================
 
 function finish(success,reason){
 
@@ -1897,44 +2075,42 @@ if(!active)return;
 
 active=false;
 arrived=success;
-lastReward=0;
+reward=0;
 
 if(success&&questId>=0){
 
-lastReward=quests[questId].reward;
-
-save.money+=lastReward;
+reward=quests[questId][2];
+save.money+=reward;
 
 if(questId===save.unlocked){
 save.unlocked=Math.min(
-quests.length,save.unlocked+1
-);
+quests.length,save.unlocked+1);
 }
 
 save.completed++;
-store();
 }
 
+save.condition[save.selected]=clamp(
+condition()-wear-(success?0:8),0,100);
+
 resultText=success
-?"퀘스트 성공"
+?"비행 성공"
 :reason||"퀘스트 실패";
 
-$("message").textContent=
-success
-?"목적지 도착! +"+won(lastReward)
-:resultText;
+$("message").textContent=resultText;
 
-$("navigation").classList.add("hidden");
+$("nav").classList.add("hidden");
 
 beacon.visible=false;
-$("targetLabel").style.display="none";
+setWeather("clear");
 
+store();
 report();
 }
 
-// ============================
-// 비행 결과 보고서
-// ============================
+// ========================
+// 비행 분석
+// ========================
 
 function report(){
 
@@ -1942,37 +2118,48 @@ const a=aircraft[save.selected];
 
 $("reportBody").innerHTML=`
 <div class="item">
-<h2 style="color:${arrived?"#68e0ae":"#ffcf66"}">
-${resultText}
-</h2>
+<h2>${resultText}</h2>
 <h3>${a.name}</h3>
-<p>항공기 시대: ${a.year}</p>
-<p>엔진: ${a.engine}</p>
-<p>연료 종류: ${a.fuel}</p>
-<p>총 이동 거리: ${traveled.toFixed(1)} km</p>
+<p>항로: ${airportName(origin)} →
+${airportName(destination)}</p>
+<p>이동 거리: ${traveled.toFixed(1)} km</p>
+<p>비행 시간: ${Math.floor(flightTime/60)}분
+${Math.floor(flightTime%60)}초</p>
+<p>엔진: ${engineNames[engineLevel()]} ${a.engine}</p>
+<p>연료: ${selectedFuel().name}</p>
 <p>남은 연료: ${fuel.toFixed(1)}%</p>
-<p>연료 소비량: ${consumed.toFixed(1)}%</p>
-<p>획득 보상: ${won(lastReward)}</p>
+<p>연료 소비: ${consumed.toFixed(1)}%</p>
+<p>난기류 및 뇌우 발생: ${turbulenceCount}회</p>
+<p>기체 상태: ${clamp(
+condition()-(active?wear:0),0,100).toFixed(1)}%</p>
+<p>획득 보상: ${won(reward)}</p>
 <p>보유금: ${won(save.money)}</p>
 <hr>
-<p>속도와 연료 소비는 게임용 가상 모델입니다.</p>
-<p>역사적 항공기의 기술 발전을 비교하기 위한 교육용 게임입니다.</p>
+<p>비행 성능과 기상 및 마모 수치는
+교육용 게임에서 사용하는 가상 수치입니다.</p>
 </div>
 <br>
 <button id="endFlight">
-${active?"운항 종료":"퀘스트 목록으로"}
+${active?"운항 종료":"퀘스트 목록"}
 </button>
 <button id="retryFlight">
 ${active?"계속 비행":"다시 도전"}
-</button>
-`;
+</button>`;
 
 show("reportWindow");
 
 $("endFlight").onclick=()=>{
+
+if(active){
+
+save.condition[save.selected]=clamp(
+condition()-wear,0,100);
+
 active=false;
-resultText="운항 종료";
-close("reportWindow");
+setWeather("clear");
+store();
+}
+
 renderQuests();
 show("questWindow");
 };
@@ -1981,31 +2168,17 @@ $("retryFlight").onclick=()=>{
 
 close("reportWindow");
 
-if(active)return;
-
-if(questId>=0){
-
-const q=quests[questId];
-
-beginFlight(
-q.from,
-airports[q.to].slice(1),
-airports[q.to][0],
-questId
-);
-
-}else{
-show("mapWindow");
-map.invalidateSize();
+if(!active){
+beginFlight(origin,destination,questId);
 }
 };
 }
 
 $("reportBtn").onclick=report;
 
-// ============================
-// 비행 엔진
-// ============================
+// ========================
+// 메인 비행 엔진
+// ========================
 
 let yaw=0;
 let bank=0;
@@ -2032,63 +2205,65 @@ const windowOpen=
 [...document.querySelectorAll(".window")]
 .some(w=>!w.classList.contains("hidden"));
 
-const running=
-active&&!paused&&!windowOpen;
-
+const running=active&&!paused&&!windowOpen;
 const st=stats();
+
+let shake=0;
+let weatherBank=0;
 
 if(running){
 
+flightTime+=dt;
+
+updateWeather(dt);
+
+const turbulence=
+weatherType==="turbulence"?1:
+weatherType==="storm"?1.8:0;
+
+shake=Math.sin(now*.025)*turbulence*.7;
+weatherBank=Math.sin(now*.013)*turbulence*.12;
+
 heading=(
-heading+turn*st.turn*dt+360
+heading+turn*st.turn*dt+
+Math.sin(now*.004)*turbulence*2*dt+360
 )%360;
-
-if(level("nav")>0&&!turn){
-
-const error=norm(
-bearing(pos,target)-heading
-);
-
-heading=(
-heading+
-clamp(error,-20,20)*
-level("nav")*.12*dt+360
-)%360;
-}
 
 throttle=clamp(
 throttle+
-((keys.e?1:0)-(keys.q?1:0))
-*.5*dt,.25,1
+((keys.e?1:0)-(keys.q?1:0))*.4*dt,
+.15,1
 );
-
-// 자동 고도 보정 제거
-// 하강하면 실제 지형에 닿을 수 있음
 
 altitude=clamp(
-altitude+climb*850*dt,
--100,
-14000
+altitude+climb*400*dt+
+Math.sin(now*.009)*turbulence*18*dt,
+-100,14000
 );
 
-const step=st.speed*throttle*dt;
+// 기존 이동 속도의 10%
+
+const step=
+st.speed*throttle*dt*SPEED_SCALE;
+
 const remaining=dist(pos,target);
 
 const error=Math.abs(norm(
-bearing(pos,target)-heading
-));
+bearing(pos,target)-heading));
 
 const reached=
-remaining<4||
+remaining<2||
 (step>=remaining&&error<10);
 
-const actualStep=reached
-?remaining:step;
+const actualStep=reached?remaining:step;
 
 const use=
 actualStep/st.range*100/
 st.efficiency*
-(.85+.15*throttle);
+(.85+.15*throttle)*
+(1+turbulence*.1);
+
+wear+=dt*(.008+turbulence*.045);
 
 if(use>fuel){
 
@@ -2110,55 +2285,40 @@ pos=target.slice();
 }else{
 
 const old=pos;
-
 pos=move(pos,heading,step);
-
-heading=(
-bearing(pos,old)+180
-)%360;
+heading=(bearing(pos,old)+180)%360;
 }
 
 refreshTerrain();
 
-// ============================
-// 지형 충돌 판정
-// ============================
-
 if(altitude<=0){
 
-finish(
-false,
-"지면 또는 바다 접촉 · 퀘스트 실패"
-);
+finish(false,"지면 접촉 · 퀘스트 실패");
 
-}else if(
-terrainReady&&
-altitude<=terrainElevation
-){
+}else if(terrainReady&&altitude<=groundHeight){
 
-finish(
-false,
-"지형 충돌 · 퀘스트 실패"
-);
+finish(false,"산악 지형 접촉 · 퀘스트 실패");
+
+}else if(condition()-wear<=0){
+
+finish(false,"기체 상태 부족 · 퀘스트 실패");
 
 }else if(reached){
 
 finish(true);
-
 }
 }
 }
 
 bank+=(
-(running?turn:0)*.55-bank
+(running?turn*.55+weatherBank:0)-bank
 )*Math.min(1,dt*6);
 
 pitch+=(
-(running?climb:0)*.18-pitch
+(running?climb*.18:0)-pitch
 )*Math.min(1,dt*5);
 
-yaw+=norm(heading-yaw)*
-Math.min(1,dt*5);
+yaw+=norm(heading-yaw)*Math.min(1,dt*5);
 
 plane.rotation.order="YXZ";
 
@@ -2166,23 +2326,23 @@ plane.rotation.set(
 pitch,-heading*rad,-bank
 );
 
-plane.position.y=
-altitude*HEIGHT_SCALE-15;
-
+plane.position.y=altitude*HEIGHT_SCALE;
 plane.visible=!first;
 
-for(const p of plane.userData.propellers){
-p.rotation.z+=dt*(running?35:3);
+for(const rotor of plane.userData.rotors){
+
+rotor.rotation.z+=dt*
+(running?25+engineLevel()*12:3);
 }
 
 refreshTerrain();
 
 const h=yaw*rad;
-const cameraDistance=first?-2.8:15;
+const cameraDistance=first?-2.8:18;
 
 camera.position.set(
--Math.sin(h)*cameraDistance,
-plane.position.y+(first?.8:7),
+-Math.sin(h)*cameraDistance+shake,
+plane.position.y+(first?.8:8)+shake*.4,
 Math.cos(h)*cameraDistance
 );
 
@@ -2192,85 +2352,101 @@ plane.position.y+(first?.3:-1),
 -Math.cos(h)*12
 );
 
+rain.position.copy(plane.position);
+
+if(rain.visible&&running){
+
+const p=rainGeo.attributes.position;
+
+for(let i=0;i<rainCount;i++){
+
+const k=i*2;
+
+let y=p.getY(k)-dt*65;
+
+if(y<-50)y=100;
+
+p.setY(k,y);
+p.setY(k+1,y-3);
+}
+
+p.needsUpdate=true;
+}
+
 updateBeacon(now);
-
 renderer.render(scene,camera);
-
-// ============================
-// 실시간 화면 안내
-// ============================
 
 if(now-hudTick>250){
 
 hudTick=now;
 
 const d=dist(pos,target);
+const error=norm(bearing(pos,target)-heading);
 
-const navError=norm(
-bearing(pos,target)-heading
-);
+$("arrow").style.transform=
+`rotate(${error}deg)`;
 
-$("heading").textContent=
-String(Math.round(heading)%360)
-.padStart(3,"0")+"°";
-
-$("needle").style.transform=
-`rotate(${navError}deg)`;
-
-$("navArrow").style.transform=
-`rotate(${navError}deg)`;
-
-$("navDirection").textContent=
-Math.abs(navError)<5
-?"정상 항로 이동 중"
-:navError>0
-?"우회전 "+Math.round(navError)+"°"
-:"좌회전 "+Math.round(-navError)+"°";
+$("direction").textContent=
+Math.abs(error)<5?"정상 항로":
+error>0?"우회전 "+Math.round(error)+"°":
+"좌회전 "+Math.round(-error)+"°";
 
 $("navDistance").textContent=
-targetName+"까지 "+
-Math.round(d).toLocaleString()+" km";
-
-$("navigation").classList.toggle(
-"hidden",!active
-);
-
-const clearance=altitude-terrainElevation;
-
-$("groundWarning").textContent=
-!terrainReady
-?"고도 데이터 로딩 중"
-:clearance<100
-?"⚠ 지면 접근 위험"
-:clearance<300
-?"⚠ 지면 접근 경고"
-:"";
+airportName(destination)+"까지 "+
+Math.round(d)+" km";
 
 $("speed").textContent=
 "게임 속도: "+
-Math.round(st.speed*throttle);
+(st.speed*throttle*SPEED_SCALE).toFixed(2)+" km/s";
 
 $("altitude").textContent=
 "고도: "+Math.round(altitude)+" m";
 
+$("ground").textContent=
+terrainReady
+?"지면 고도: "+Math.round(groundHeight)+" m"
+:"지면 데이터 로딩 중";
+
 $("distance").textContent=
-"남은 거리: "+
-Math.round(d).toLocaleString()+" km";
+"남은 거리: "+Math.round(d)+" km";
+
+$("heading").textContent=
+"방위: "+Math.round(heading)+"°";
+
+$("engineText").textContent=
+"엔진: "+engineNames[engineLevel()];
 
 $("fuelText").textContent=
-"연료: "+fuel.toFixed(1)+"%";
+selectedFuel().name+" "+fuel.toFixed(1)+"%";
 
 $("fuelBar").value=fuel;
 
-$("progress").value=arrived
-?100
-:active
-?clamp((1-d/total)*100,0,100)
-:0;
+$("fuelBar").style.accentColor=
+selectedFuel().color;
+
+const hp=clamp(condition()-(active?wear:0),0,100);
+
+$("conditionText").textContent=
+"기체 상태: "+hp.toFixed(1)+"%";
+
+$("conditionBar").value=hp;
+
+$("progress").value=arrived?100:
+active?clamp((1-d/total)*100,0,100):0;
+
+const clearance=altitude-groundHeight;
+
+$("warning").textContent=
+!terrainReady?"고도 데이터 로딩 중":
+clearance<300?"⚠ 지면 접근":
+weatherType==="storm"?"⚠ 뇌우 구역":
+weatherType==="turbulence"?"⚠ 난기류 발생":
+weatherType==="fog"?"⚠ 시야 제한":"";
+
+$("nav").classList.toggle("hidden",!active);
 
 marker.setLatLng(pos);
 miniMarker.setLatLng(pos);
-
 miniGoal.setLatLng(target);
 
 mini.panTo(pos,{animate:false});
@@ -2279,9 +2455,9 @@ if(active)drawRoute();
 }
 }
 
-// ============================
-// 화면 크기 변경
-// ============================
+// ========================
+// 초기화
+// ========================
 
 addEventListener("resize",()=>{
 
@@ -2296,6 +2472,7 @@ changeAircraft();
 renderQuests();
 refreshTerrain();
 drawRoute();
+loadAirports();
 
 requestAnimationFrame(frame);
 
