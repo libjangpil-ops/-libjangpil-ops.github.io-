@@ -1929,3 +1929,27 @@ requestAnimationFrame(frame);
 </script>
 </body>
 </html>
+<div id="navigation" style="
+position:fixed;
+top:18%;
+left:50%;
+transform:translateX(-50%);
+text-align:center;
+background:rgba(0,0,0,.65);
+padding:12px 24px;
+border-radius:14px;
+pointer-events:none;
+z-index:10;
+">
+  <div id="navArrow" style="
+  font-size:48px;
+  color:#ffda44;
+  ">↑</div>
+
+  <div id="navDirection">항로 대기 중</div>
+  <div id="navDistance"></div>
+  <div id="groundWarning" style="
+  color:#ff4545;
+  font-weight:bold;
+  "></div>
+</div>
