@@ -1,10 +1,11 @@
 
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SKY WORLD v6.0</title>
+<title>SKY WORLD v6.1</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 *{box-sizing:border-box}
@@ -55,12 +56,12 @@ progress{width:100%;height:12px;accent-color:#58d9b3}
 
 <div id="top">
 <div class="panel">
-<div id="logo">SKY WORLD v6.0</div>
+<div id="logo">SKY WORLD v6.1</div>
 <small>AVIATION & MAINTENANCE SIMULATOR</small>
 <div id="money"></div>
 </div>
 <div>
-<button id="questBtn">퀘스트</button>
+<select id="quality"><option value="low">그래픽 낮음</option><option value="medium" selected>보통</option><option value="high">높음</option><option value="ultra">울트라</option></select><button id="questBtn">퀘스트</button>
 <button id="shopBtn">항공기 상점</button>
 <button id="mapBtn">세계 공항</button>
 <button id="repairBtn">정비소</button>
@@ -74,7 +75,7 @@ progress{width:100%;height:12px;accent-color:#58d9b3}
 <div id="route">항로 대기 중</div>
 <div id="speed"></div>
 <div id="altitude"></div>
-<div id="ground"></div>
+<div id="ground"></div><div id="biome"></div><div id="deviation"></div>
 <div id="distance"></div>
 <div id="heading"></div>
 <div id="engineText"></div>
@@ -411,6 +412,8 @@ let flightTime=0;
 let turbulenceCount=0;
 let weatherTime=0;
 let weatherType="clear";
+let turbulenceLevel=0;
+let deviation=0;
 let weatherRemaining=0;
 let wear=0;
 
@@ -767,6 +770,8 @@ antialias:true
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.outputColorSpace=T.SRGBColorSpace;
+renderer.toneMapping=T.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
 
 $("scene").appendChild(renderer.domElement);
 
@@ -1126,7 +1131,19 @@ scene.add(terrain);
 const tiles=new Map();
 const Z=9;
 const N=2**Z;
-const SEG=48;
+let SEG=48;
+const presets={low:[24,1,15,.75,50],medium:[48,2,40,1,150],high:[72,3,80,1.5,400],ultra:[96,4,120,2,800]};
+let quality=localStorage.getItem('sky-quality')||'medium';
+if(!presets[quality])quality='medium';
+let radius=2;
+function applyQuality(){
+ const [seg,range,count,pixels,buildings]=presets[quality];
+ SEG=seg;radius=range;renderer.setPixelRatio(Math.min(devicePixelRatio,pixels));
+ clouds.children.forEach((c,i)=>c.visible=i<count);
+ for(const tile of tiles.values()){terrain.remove(tile);tile.geometry.dispose();tile.material.map?.dispose();tile.material.dispose();}
+ tiles.clear();cityKey='';refreshTerrain();updateCity();
+}
+
 
 const loader=new T.TextureLoader();
 loader.setCrossOrigin("anonymous");
@@ -1170,6 +1187,7 @@ const data=ctx.getImageData(
 img.close();
 
 if(!tile.parent)return;
+const SEG=tile.geometry.parameters.widthSegments;
 
 const attr=tile.geometry.attributes.position;
 const heights=new Float32Array(attr.count);
@@ -1234,8 +1252,8 @@ const [x,y]=merc(pos);
 const cx=Math.floor(x),cy=Math.floor(y);
 const keep=new Set();
 
-for(let j=-2;j<=2;j++){
-for(let i=-2;i<=2;i++){
+for(let j=-radius;j<=radius;j++){
+for(let i=-radius;i<=radius;i++){
 
 const tx=cx+i,ty=cy+j;
 
@@ -1408,7 +1426,7 @@ opacity:.72,
 depthWrite:false
 });
 
-for(let i=0;i<45;i++){
+for(let i=0;i<120;i++){
 
 const cloud=new T.Group();
 
@@ -1464,6 +1482,7 @@ rain.visible=false;
 function setWeather(type){
 
 weatherType=type;
+turbulenceLevel=type==="storm"?3:type==="turbulence"?1+Math.floor(Math.random()*3):0;
 
 if(type==="turbulence"||type==="storm"){
 turbulenceCount++;
@@ -1503,7 +1522,7 @@ cloudMat.color.set(0xd0d8df);
 }
 
 rain.visible=type==="storm";
-$("weather").textContent="기상: "+weatherNames[type];
+$("weather").textContent="기상: "+weatherNames[type]+(turbulenceLevel?" LEVEL "+turbulenceLevel+" · 연료 300%":"");
 }
 
 function updateWeather(dt){
@@ -2218,8 +2237,7 @@ flightTime+=dt;
 updateWeather(dt);
 
 const turbulence=
-weatherType==="turbulence"?1:
-weatherType==="storm"?1.8:0;
+turbulenceLevel*.6;
 
 shake=Math.sin(now*.025)*turbulence*.7;
 weatherBank=Math.sin(now*.013)*turbulence*.12;
@@ -2261,9 +2279,10 @@ const use=
 actualStep/st.range*100/
 st.efficiency*
 (.85+.15*throttle)*
-(1+turbulence*.1);
+(turbulenceLevel?3:1);
 
-wear+=dt*(.008+turbulence*.045);
+deviation=Math.abs(Math.asin(clamp(Math.sin(dist(coords(origin),pos)/6371)*Math.sin((bearing(coords(origin),pos)-bearing(coords(origin),target))*rad),-1,1))*6371);
+wear+=dt*(.008+turbulence*.045+(questId>=0&&deviation>Math.max(20,total*.12)?.08:0));
 
 if(use>fuel){
 
@@ -2373,6 +2392,7 @@ p.setY(k+1,y-3);
 p.needsUpdate=true;
 }
 
+updateCity();
 updateBeacon(now);
 renderer.render(scene,camera);
 
@@ -2435,10 +2455,14 @@ $("progress").value=arrived?100:
 active?clamp((1-d/total)*100,0,100):0;
 
 const clearance=altitude-groundHeight;
+$("deviation").textContent=active&&questId>=0?"항로 이탈: "+deviation.toFixed(1)+" km":"";
+$("biome").textContent="지형: "+biome();
+updateCity();
 
 $("warning").textContent=
 !terrainReady?"고도 데이터 로딩 중":
 clearance<300?"⚠ 지면 접근":
+questId>=0&&deviation>Math.max(20,total*.12)?"⚠ 항로 이탈 · 기체 마모 증가":
 weatherType==="storm"?"⚠ 뇌우 구역":
 weatherType==="turbulence"?"⚠ 난기류 발생":
 weatherType==="fog"?"⚠ 시야 제한":"";
@@ -2467,10 +2491,48 @@ camera.updateProjectionMatrix();
 renderer.setSize(innerWidth,innerHeight);
 });
 
+
+const cities=[["서울",37.5665,126.978],["도쿄",35.676,139.65],["파리",48.8566,2.3522],["런던",51.507,-.128],["뉴욕",40.713,-74.006],["베이징",39.904,116.407],["로마",41.903,12.496],["싱가포르",1.352,103.82],["두바이",25.204,55.27],["시드니",-33.868,151.209],["방콕",13.756,100.502],["뉴델리",28.614,77.209],["부산",35.18,129.075]];
+const cityGroup=new T.Group();scene.add(cityGroup);
+let cityKey='';
+function biome(){
+ if(!terrainReady)return '데이터 로딩';
+ if(groundHeight>2200)return '고산';
+ if(groundHeight>500)return '산악';
+ if(groundHeight<2)return '해안 또는 저지대';
+ if((pos[0]>15&&pos[0]<35&&pos[1]>-15&&pos[1]<60))return '건조 지역 (추정)';
+ return '평야 / 구릉';
+}
+function updateCity(){
+ const c=cities.find(c=>dist(pos,[c[1],c[2]])<100);
+ if(!c){cityGroup.visible=false;return;}
+ const [x,y]=merc(pos),[cx,cy]=merc([c[1],c[2]]);
+ cityGroup.visible=true;
+ cityGroup.position.set(norm((cx-x)*360/N)*N/360*TILE_SIZE,(getGround([c[1],c[2]])??0)*HEIGHT_SCALE,(cy-y)*TILE_SIZE);
+ if(cityKey===c[0]+quality)return;
+ cityKey=c[0]+quality;
+ dispose(cityGroup);cityGroup.clear();
+ const count=presets[quality][4];
+ const geo=new T.BoxGeometry(1,1,1);
+ const material=new T.MeshStandardMaterial({color:0xffffff,roughness:.65});
+ const buildings=new T.InstancedMesh(geo,material,count);
+ const dummy=new T.Object3D();
+ for(let i=0;i<count;i++){
+ const x=(i%30-15)*17,z=(Math.floor(i/30)-count/60)*17;
+ const h=5+((i*73)%29)*1.8;
+ dummy.position.set(x,h/2,z);dummy.scale.set(10,h,10);dummy.updateMatrix();buildings.setMatrixAt(i,dummy.matrix);buildings.setColorAt(i,new T.Color().setHSL(.56,.12,.35+(i%7)*.07));
+ }
+ cityGroup.add(buildings);
+ const tower=mesh(cityGroup,new T.CylinderGeometry(2,7,85,12),mat(0xb9cbd8),0,42.5,0);
+ mesh(cityGroup,new T.CylinderGeometry(.3,.3,18,8),mat(0xe9e9e9),0,94,0);
+}
+
 updateMoney();
 changeAircraft();
 renderQuests();
-refreshTerrain();
+applyQuality();
+$("quality").value=quality;
+$("quality").onchange=()=>{quality=$("quality").value;localStorage.setItem('sky-quality',quality);applyQuality();};
 drawRoute();
 loadAirports();
 
