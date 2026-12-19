@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SKY WORLD v6.2</title>
+<title>SKY WORLD v7.0</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 *{box-sizing:border-box}
@@ -55,7 +55,7 @@ progress{width:100%;height:12px;accent-color:#58d9b3}
 
 <div id="top">
 <div class="panel">
-<div id="logo">SKY WORLD v6.2</div>
+<div id="logo">SKY WORLD v7.0</div>
 <small>AVIATION & MAINTENANCE SIMULATOR</small>
 <div id="money"></div>
 </div>
@@ -63,7 +63,7 @@ progress{width:100%;height:12px;accent-color:#58d9b3}
 <select id="quality"><option value="low">그래픽 낮음</option><option value="medium" selected>보통</option><option value="high">높음</option><option value="ultra">울트라</option></select><button id="questBtn">퀘스트</button>
 <button id="shopBtn">항공기 상점</button>
 <button id="mapBtn">세계 공항</button>
-<button id="repairBtn">정비소</button>
+<button id="supportBtn">급유</button><button id="repairBtn">정비소</button>
 <button id="cameraBtn">시점</button>
 <button id="reportBtn">분석</button>
 </div>
@@ -164,7 +164,7 @@ progress{width:100%;height:12px;accent-color:#58d9b3}
 
 <div id="reportWindow" class="window hidden">
 <h2>비행 데이터 분석</h2>
-<div id="reportBody"></div>
+<div id="reportBody"></div><button id="csvBtn">CSV 저장</button>
 <button data-close="reportWindow">닫기</button>
 </div>
 
@@ -227,6 +227,8 @@ engine:"가상 수소 추진",fuel:"hydrogen",speed:200,range:25000,
 price:30000000,color:0xb7f3e7,engines:2}
 ];
 
+aircraft.forEach((a,i)=>a.price=[0,500000,2000000,5000000,15000000,30000000,50000000,150000000][i]);
+aircraft.push(...[["P-51 Mustang",1940,"prop","피스톤","avgas",60,1800,1500000],["F-86 Sabre",1947,"jet","터보제트","jet",90,2200,5000000],["F-16",1974,"delta","터보팬","jet",130,3500,20000000],["F-22",1997,"delta","터보팬","jet",150,4500,60000000]].map(a=>({name:a[0],year:a[1],type:a[2],engine:a[3],fuel:a[4],speed:a[5],range:a[6],price:a[7],color:0x9caab5,engines:1})));
 const fuels={
 gasoline:{name:"가솔린",color:"#e5b25d",factor:1},
 avgas:{name:"항공용 가솔린",color:"#64baff",factor:1},
@@ -244,7 +246,7 @@ const engineNames=[
 ];
 
 const enginePrices=[
-0,100000,350000,900000
+0,30000,90000,180000
 ];
 
 // ========================
@@ -308,6 +310,9 @@ const quests=[
 [8,10,5000000],[10,9,7000000]
 ];
 
+base.push(...[["USN","울산",35.5935,129.352],["HIN","사천",35.0885,128.071],["KPO","포항",35.9879,129.42],["RSU","여수",34.8423,127.617]].map(a=>({code:a[0],name:a[1],lat:a[2],lon:a[3],country:"KR",type:"medium_airport"}))); airports=[...base];
+quests.push(...[31,32,33,34,16,17,2].map(i=>[0,i,100000]));
+quests.sort((a,b)=>dist([base[a[0]].lat,base[a[0]].lon],[base[a[1]].lat,base[a[1]].lon])-dist([base[b[0]].lat,base[b[0]].lon],[base[b[1]].lat,base[b[1]].lon])); quests.forEach((q,i)=>q[2]=Math.max(q[2]*2,100000+i*30000));
 const coords=a=>[a.lat,a.lon];
 const airportName=a=>a.code+" "+a.name;
 
@@ -316,7 +321,7 @@ const airportName=a=>a.code+" "+a.name;
 // ========================
 
 const defaults={
-money:50000,owned:[0],selected:0,
+money:100000,owned:[0],selected:0,
 unlocked:0,completed:0,
 upgrades:{},condition:{},fuelChoice:{},
 engineOwned:{}
@@ -327,16 +332,17 @@ let save;
 try{
 save={
 ...defaults,
-...JSON.parse(localStorage.getItem("skyworld-v6")
+...JSON.parse(localStorage.getItem("skyworld-v7")||localStorage.getItem("skyworld-v6")
 ||localStorage.getItem("skyworld-v5")||"{}")
 };
 }catch{
 save={...defaults};
 }
 
+if(!save.v7){save.unlocked=0;save.v7=true;}
 function store(){
 try{
-localStorage.setItem("skyworld-v6",JSON.stringify(save));
+localStorage.setItem("skyworld-v7",JSON.stringify(save));
 }catch{}
 updateMoney();
 }
@@ -361,9 +367,9 @@ function engineLevel(index=save.selected){
 return clamp(level("engine",index),0,3);
 }
 
-function condition(){
-return save.condition[save.selected]??100;
-}
+const systems=["엔진","기체 및 날개","유압 계통","착륙 장치","전기 계통","연료 계통"];
+function health(){save.systems??={};return save.systems[save.selected]??=systems.map(()=>save.condition[save.selected]??100);}
+function condition(){return health().reduce((a,b)=>a+b,0)/6;}
 
 function selectedFuel(index=save.selected){
 const f=save.fuelChoice[index]||aircraft[index].fuel;
@@ -375,10 +381,10 @@ const a=aircraft[save.selected];
 const engine=engineLevel();
 
 return{
-speed:a.speed*(1+engine*.18)*(.6+condition()*.004),
+speed:a.speed*(1+engine*.18)*(.6+health()[0]*.004),
 range:a.range*(1+level("tank")*.30),
-efficiency:1+level("body")*.15+(engine===3?.15:0),
-turn:32+level("control")*5
+efficiency:(1+level("body")*.15+(engine===3?.15:0))*(.5+health()[5]*.005),
+turn:(32+level("control")*5)*(.5+health()[2]*.005)
 };
 }
 
@@ -744,6 +750,7 @@ result.appendChild(b);
 };
 
 $("mapBtn").onclick=()=>{
+if(mapBlocked()){alert("악천후: 지도 사용 불가");return;}
 show("mapWindow");
 map.invalidateSize();
 drawRoute();
@@ -1438,7 +1445,7 @@ const weatherNames={
 clear:"맑음",
 turbulence:"난기류",
 storm:"뇌우",
-fog:"안개"
+fog:"안개",cloudy:"흐림",rain:"비",snow:"눈",ice:"결빙"
 };
 
 const clouds=new T.Group();
@@ -1504,11 +1511,13 @@ color:0xaedaff,transparent:true,opacity:.5
 scene.add(rain);
 rain.visible=false;
 
+let forcedTurn=1;
 function setWeather(type){
+forcedTurn=Math.random()<.5?-1:1;
 
 weatherType=type;
 skyDome.visible=type==="clear";
-turbulenceLevel=type==="storm"?3:type==="turbulence"?1+Math.floor(Math.random()*3):0;
+turbulenceLevel=type==="turbulence"?1+Math.floor(Math.random()*3):0;
 
 if(type==="turbulence"||type==="storm"){
 turbulenceCount++;
@@ -1547,10 +1556,12 @@ scene.fog.far=22000;
 cloudMat.color.set(0xd0d8df);
 }
 
-rain.visible=type==="storm";
+rain.visible=["storm","rain","snow"].includes(type);
 $("weather").textContent="기상: "+weatherNames[type]+(turbulenceLevel?" LEVEL "+turbulenceLevel+" · 연료 300%":"");
 }
 
+function weatherSpeed(){return turbulenceLevel?[1,.95,.85,.7][turbulenceLevel]:({rain:.95,snow:.85,storm:.75,ice:.7}[weatherType]||1);}
+function mapBlocked(){return active&&(weatherType==="fog"||turbulenceLevel>=2);}
 function updateWeather(dt){
 
 weatherTime+=dt;
@@ -1570,7 +1581,7 @@ weatherTime=0;
 
 if(Math.random()<.7){
 
-const types=["turbulence","storm","fog"];
+const types=["turbulence","storm","fog","cloudy","rain","snow","ice"];
 setWeather(types[Math.floor(Math.random()*3)]);
 
 weatherRemaining=12+Math.random()*18;
@@ -1890,38 +1901,8 @@ $("partsTab").onclick=renderParts;
 // ========================
 
 function renderRepair(){
-
-const hp=condition();
-const cost=Math.ceil((100-hp)*1000);
-
-$("repairBody").innerHTML=`
-<div class="item">
-<h3>${aircraft[save.selected].name}</h3>
-<p>기체 상태: ${hp.toFixed(1)}%</p>
-<progress max="100" value="${hp}"></progress>
-<p>정비 비용: ${won(cost)}</p>
-<p>난기류 및 장시간 운항에 따른
-게임 내 기체 마모를 복구합니다.</p>
-<button id="repairNow" ${hp>=100?"disabled":""}>
-전체 정비
-</button>
-</div>`;
-
-$("repairNow").onclick=()=>{
-
-if(!purchaseAllowed())return;
-
-if(save.money<cost){
-alert("정비 비용 부족");
-return;
-}
-
-save.money-=cost;
-save.condition[save.selected]=100;
-
-store();
-renderRepair();
-};
+const root=$("repairBody");root.innerHTML="<h3>부품별 정비 · 게임용 상태 지표</h3>";
+health().forEach((v,i)=>{const cost=Math.ceil((100-v)*300);const row=document.createElement("div");row.className="item";row.innerHTML=`<h3>${systems[i]} ${v.toFixed(1)}%</h3><progress max="100" value="${v}"></progress><button ${v>=100?"disabled":""}>정비 ${won(cost)}</button>`;row.querySelector("button").onclick=()=>{if(!purchaseAllowed()||save.money<cost)return;save.money-=cost;health()[i]=100;store();renderRepair();};root.append(row);});
 }
 
 $("repairBtn").onclick=()=>{
@@ -2119,6 +2100,7 @@ function finish(success,reason){
 if(!active)return;
 
 active=false;
+coin.visible=false;
 arrived=success;
 reward=0;
 
@@ -2135,8 +2117,7 @@ quests.length,save.unlocked+1);
 save.completed++;
 }
 
-save.condition[save.selected]=clamp(
-condition()-wear-(success?0:8),0,100);
+health().forEach((v,i,a)=>a[i]=clamp(v-wear*[1,1.5,1.2,.5,.7,.8][i]-(success?0:8),0,100));
 
 resultText=success
 ?"비행 성공"
@@ -2231,6 +2212,8 @@ let pitch=0;
 let last=performance.now();
 let hudTick=0;
 
+let bonusTick=0;
+const coin=new T.Mesh(new T.TorusGeometry(2,.5,8,24),new T.MeshStandardMaterial({color:0xffcc33,emissive:0x886600}));scene.add(coin);coin.visible=false;
 function frame(now){
 
 requestAnimationFrame(frame);
@@ -2259,6 +2242,8 @@ let weatherBank=0;
 if(running){
 
 flightTime+=dt;
+bonusTick+=dt; if(bonusTick>=20){bonusTick=0; coin.visible=true; coin.position.set(0,altitude*HEIGHT_SCALE,-25); }
+if(coin.visible){coin.rotation.y+=dt*3; coin.position.z+=dt*5; if(coin.position.z>=0){coin.visible=false;save.money+=5000;store();$("message").textContent="코인 +5,000원";}}
 
 updateWeather(dt);
 
@@ -2270,7 +2255,7 @@ weatherBank=Math.sin(now*.013)*turbulence*.12;
 
 heading=(
 heading+turn*st.turn*dt+
-Math.sin(now*.004)*turbulence*2*dt+360
+Math.sin(now*.004)*turbulence*2*dt+(turbulenceLevel>=2?forcedTurn*12*dt:0)+360
 )%360;
 
 throttle=clamp(
@@ -2281,14 +2266,14 @@ throttle+
 
 altitude=clamp(
 altitude+climb*400*dt+
-Math.sin(now*.009)*turbulence*18*dt,
+Math.sin(now*.009)*turbulence*18*dt-(turbulenceLevel===3?110*dt:0),
 -100,14000
 );
 
 // 기존 이동 속도의 10%
 
 const step=
-st.speed*throttle*dt*SPEED_SCALE;
+st.speed*throttle*dt*SPEED_SCALE*weatherSpeed();
 
 const remaining=dist(pos,target);
 
@@ -2305,7 +2290,7 @@ const use=
 actualStep/st.range*100/
 st.efficiency*
 (.85+.15*throttle)*
-(turbulenceLevel?3:1);
+(turbulenceLevel?3:({rain:1.2,snow:1.5,storm:2,ice:1.8}[weatherType]||1));
 
 deviation=Math.abs(Math.asin(clamp(Math.sin(dist(coords(origin),pos)/6371)*Math.sin((bearing(coords(origin),pos)-bearing(coords(origin),target))*rad),-1,1))*6371);
 wear+=dt*(.008+turbulence*.045+(questId>=0&&deviation>Math.max(20,total*.12)?.08:0));
@@ -2425,6 +2410,11 @@ renderer.render(scene,camera);
 if(now-hudTick>250){
 
 hudTick=now;
+$("mini").style.visibility=mapBlocked()?"hidden":"visible";
+$("mapBtn").disabled=mapBlocked();
+$("arrow").style.visibility=active&&(weatherType==="fog"||turbulenceLevel===3)?"hidden":"visible";
+$("direction").style.visibility=$("arrow").style.visibility;
+$("targetLabel").style.visibility=$("arrow").style.visibility;
 
 const d=dist(pos,target);
 const error=norm(bearing(pos,target)-heading);
@@ -2553,6 +2543,8 @@ function updateCity(){
  mesh(cityGroup,new T.CylinderGeometry(.3,.3,18,8),mat(0xe9e9e9),0,94,0);
 }
 
+$("csvBtn").onclick=()=>{const rows=[["aircraft","distance_km","seconds","fuel_used_pct","turbulence",...systems],[aircraft[save.selected].name,traveled,flightTime,consumed,turbulenceCount,...health()]];const url=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.join(",")).join("\n")],{type:"text/csv"}));const a=document.createElement("a");a.href=url;a.download="flight.csv";a.click();URL.revokeObjectURL(url);};
+$("supportBtn").onclick=()=>{if(!active||save.money<20000)return alert("비행 중 보유금 20,000원 필요");save.money-=20000;fuel=100;store();};
 updateMoney();
 changeAircraft();
 renderQuests();
